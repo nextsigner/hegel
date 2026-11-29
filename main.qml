@@ -696,7 +696,7 @@ Window {
 
         onPressedAction: {
             activeState = !activeState
-            console.log("TalkBack/Click activado en testTalkBackBtn")
+            console.log("Activado:", activeState)
         }
 
         Text {
@@ -704,7 +704,7 @@ Window {
             text: "Boton de prueba"
             color: "white"
             font.pixelSize: 28
-            //Accessible.ignored: true
+            Accessible.ignored: true
         }
 
         MouseArea {
@@ -715,7 +715,6 @@ Window {
         Accessible.role: Accessible.Button
         Accessible.name: "Boton de prueba"
         Accessible.description: "Toca dos veces para cambiar color"
-        Accessible.enabled: true
         Accessible.focusable: true
         Accessible.onPressAction: {
             testTalkBackBtn.pressedAction()
