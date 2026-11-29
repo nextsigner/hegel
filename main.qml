@@ -326,41 +326,6 @@ Window {
                         xTools.visible=true
                     }
                 }
-                Rectangle {
-                    id: customActionArea
-                    width: 300
-                    height: 300
-                    radius: 8
-                    color: actionMouseArea.pressed ? "#1565c0" : "#1e88e5"
-
-                    signal triggered()
-
-                    Text {
-                        id: labelText
-                        anchors.centerIn: parent
-                        text: "Confirmar envío"
-                        color: "white"
-                    }
-
-                    MouseArea {
-                        id: actionMouseArea
-                        anchors.fill: parent
-                        onClicked: customActionArea.triggered()
-                    }
-
-                    onTriggered: {
-                        console.log("Acción ejecutada")
-                    }
-
-                    // Metadatos para TalkBack / lectores de pantalla
-                    Accessible.role: Accessible.Button
-                    Accessible.name: labelText.text
-                    Accessible.description: "Envía el formulario actual"
-                    Accessible.focusable: true
-                    Accessible.onPressAction: {
-                        customActionArea.triggered()
-                    }
-                }
             }
             Rectangle {
                 id: progressContainer
@@ -691,6 +656,7 @@ Window {
                 interval: 3000
                 onTriggered: parent.visible=false
 
+
             }
             MouseArea{
                 anchors.fill: parent
@@ -713,6 +679,41 @@ Window {
         }
     }
     Marcadores{}
+    Rectangle {
+        id: customActionArea
+        width: 300
+        height: 300
+        radius: 8
+        color: actionMouseArea.pressed ? "#1565c0" : "#1e88e5"
+
+        signal triggered()
+
+        Text {
+            id: labelText
+            anchors.centerIn: parent
+            text: "Confirmar envío"
+            color: "white"
+        }
+
+        MouseArea {
+            id: actionMouseArea
+            anchors.fill: parent
+            onClicked: customActionArea.triggered()
+        }
+
+        onTriggered: {
+            console.log("Acción ejecutada")
+        }
+
+        // Metadatos para TalkBack / lectores de pantalla
+        Accessible.role: Accessible.Button
+        Accessible.name: labelText.text
+        Accessible.description: "Envía el formulario actual"
+        Accessible.focusable: true
+        Accessible.onPressAction: {
+            customActionArea.triggered()
+        }
+    }
     Shortcut {
         sequence: 'Esc'
         onActivated: {
