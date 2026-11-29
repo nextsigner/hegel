@@ -709,6 +709,9 @@ Window {
 
         MouseArea {
             anchors.fill: parent
+            hoverEnabled: true
+            onEntered: l('Entró!')
+            onExited: l('Salió!')
             onClicked: testTalkBackBtn.pressedAction()
         }
 
@@ -730,6 +733,10 @@ Window {
             }
             Qt.quit()
         }
+    }
+    function l(t){
+        log.text+=t+'\n'
+        xLog.visible=true
     }
     function loadDataAudios(){
         lmAudios.clear()
