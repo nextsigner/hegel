@@ -698,6 +698,8 @@ Window {
         MouseArea {
             id: actionMouseArea
             anchors.fill: parent
+            hoverEnabled: true
+            onEntered: customActionArea.triggered()
             onClicked: customActionArea.triggered()
         }
 
