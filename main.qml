@@ -679,43 +679,49 @@ Window {
         }
     }
     Marcadores{}
-    Rectangle {
-        id: customActionArea
-        width: 300
-        height: 300
-        radius: 8
-        color: actionMouseArea.pressed ? "#1565c0" : "#1e88e5"
 
-        signal triggered()
+    Rectangle {
+        id: testTalkBackBtn
+        width: 320
+        height: 140
+        x: 40
+        y: 40
+        z: 999
+        radius: 8
+
+        property bool activeState: false
+        color: activeState ? "#2e7d32" : "#1e88e5"
+
+        signal pressedAction()
+
+        onPressedAction: {
+            activeState = !activeState
+            console.log("TalkBack/Click activado en testTalkBackBtn")
+        }
 
         Text {
-            id: labelText
             anchors.centerIn: parent
-            text: "Confirmar envío"
+            text: "Boton de prueba"
             color: "white"
+            font.pixelSize: 28
+            Accessible.ignored: true
         }
 
         MouseArea {
-            id: actionMouseArea
             anchors.fill: parent
-            hoverEnabled: true
-            onEntered: customActionArea.triggered()
-            onClicked: customActionArea.triggered()
+            onClicked: testTalkBackBtn.pressedAction()
         }
 
-        onTriggered: {
-            console.log("Acción ejecutada")
-        }
-
-        // Metadatos para TalkBack / lectores de pantalla
         Accessible.role: Accessible.Button
-        Accessible.name: labelText.text
-        Accessible.description: "Envía el formulario actual"
+        Accessible.name: "Boton de prueba"
+        Accessible.description: "Toca dos veces para cambiar color"
+        Accessible.enabled: true
         Accessible.focusable: true
         Accessible.onPressAction: {
-            customActionArea.triggered()
+            testTalkBackBtn.pressedAction()
         }
     }
+
     Shortcut {
         sequence: 'Esc'
         onActivated: {
