@@ -712,7 +712,7 @@ Window {
                 xLog.visible=false
                 return
             }
-            Qt.quit()
+            //Qt.quit()
         }
     }
     function loadDataAudios(){
