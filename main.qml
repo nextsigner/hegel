@@ -725,30 +725,30 @@ Window {
 //        }
 //    }
 
-    Button {
-        id: testNativeBtn
-        text: "Probar TalkBack"
-        x: 40
-        y: 40
-        z: 999
-        width: 320
-        height: 120
+//    Button {
+//        id: testNativeBtn
+//        text: "Probar TalkBack"
+//        x: 40
+//        y: 40
+//        z: 999
+//        width: 320
+//        height: 120
 
-        font.pixelSize: 26
+//        font.pixelSize: 26
 
-        Accessible.role: Accessible.Button
-        Accessible.name: "Probar TalkBack"
-        Accessible.description: "Toca dos veces para probar TalkBack"
-        Accessible.focusable: true
-        Accessible.onPressAction: {
-            l("onPressAction disparado en Button!")
-            clicked()
-        }
+//        Accessible.role: Accessible.Button
+//        Accessible.name: "Probar TalkBack"
+//        Accessible.description: "Toca dos veces para probar TalkBack"
+//        Accessible.focusable: true
+//        Accessible.onPressAction: {
+//            l("onPressAction disparado en Button!")
+//            clicked()
+//        }
 
-        onClicked: {
-            l("onClicked disparado en Button!")
-        }
-    }
+//        onClicked: {
+//            l("onClicked disparado en Button!")
+//        }
+//    }
 
     Shortcut {
         sequence: 'Esc'
