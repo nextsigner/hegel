@@ -684,6 +684,14 @@ Window {
             height: xApp.height
             anchors.centerIn: parent
             visible: false
+            Timer{
+                id: tHideLog
+                running: parent.visible
+                repeat: false
+                interval: 3000
+                onTriggered: parent.visible=false
+
+            }
             MouseArea{
                 anchors.fill: parent
                 onClicked: xLog.visible=false
@@ -712,7 +720,7 @@ Window {
                 xLog.visible=false
                 return
             }
-            //Qt.quit()
+            Qt.quit()
         }
     }
     function loadDataAudios(){
