@@ -680,47 +680,73 @@ Window {
     }
     Marcadores{}
 
-    Rectangle {
-        id: testTalkBackBtn
-        width: 320
-        height: 140
+
+//    Rectangle {
+//        id: testTalkBackBtn
+//        width: 320
+//        height: 140
+//        x: 40
+//        y: 40
+//        z: 999
+//        radius: 8
+
+//        property bool activeState: false
+//        color: activeState ? "#2e7d32" : "#1e88e5"
+
+//        signal pressedAction()
+
+//        onPressedAction: {
+//            activeState = !activeState
+//            console.log("Activado:", activeState)
+//        }
+
+//        Text {
+//            anchors.centerIn: parent
+//            text: "Boton de prueba"
+//            color: "white"
+//            font.pixelSize: 28
+//            Accessible.ignored: true
+//        }
+
+//        MouseArea {
+//            anchors.fill: parent
+//            hoverEnabled: true
+//            onEntered: l('Entró!')
+//            onExited: l('Salió!')
+//            onClicked: testTalkBackBtn.pressedAction()
+//        }
+
+//        Accessible.role: Accessible.Button
+//        Accessible.name: "Boton de prueba"
+//        Accessible.description: "Toca dos veces para cambiar color"
+//        Accessible.focusable: true
+//        Accessible.onPressAction: {
+//            testTalkBackBtn.pressedAction()
+//        }
+//    }
+
+    Button {
+        id: testNativeBtn
+        text: "Probar TalkBack"
         x: 40
         y: 40
         z: 999
-        radius: 8
+        width: 320
+        height: 120
 
-        property bool activeState: false
-        color: activeState ? "#2e7d32" : "#1e88e5"
-
-        signal pressedAction()
-
-        onPressedAction: {
-            activeState = !activeState
-            console.log("Activado:", activeState)
-        }
-
-        Text {
-            anchors.centerIn: parent
-            text: "Boton de prueba"
-            color: "white"
-            font.pixelSize: 28
-            Accessible.ignored: true
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            hoverEnabled: true
-            onEntered: l('Entró!')
-            onExited: l('Salió!')
-            onClicked: testTalkBackBtn.pressedAction()
-        }
+        font.pixelSize: 26
 
         Accessible.role: Accessible.Button
-        Accessible.name: "Boton de prueba"
-        Accessible.description: "Toca dos veces para cambiar color"
+        Accessible.name: "Probar TalkBack"
+        Accessible.description: "Toca dos veces para probar TalkBack"
         Accessible.focusable: true
         Accessible.onPressAction: {
-            testTalkBackBtn.pressedAction()
+            l("onPressAction disparado en Button!")
+            clicked()
+        }
+
+        onClicked: {
+            l("onClicked disparado en Button!")
         }
     }
 
