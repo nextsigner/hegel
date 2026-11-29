@@ -704,7 +704,7 @@ Window {
             text: "Boton de prueba"
             color: "white"
             font.pixelSize: 28
-            Accessible.ignored: true
+            //Accessible.ignored: true
         }
 
         MouseArea {
