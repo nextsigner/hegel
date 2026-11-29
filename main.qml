@@ -708,6 +708,10 @@ Window {
     Shortcut {
         sequence: 'Esc'
         onActivated: {
+            if(xLog.visible){
+                xLog.visible=false
+                return
+            }
             Qt.quit()
         }
     }
