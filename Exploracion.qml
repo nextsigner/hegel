@@ -150,6 +150,35 @@ Item {
 
     Timer { interval: 300; repeat: true; running: marco.visible; onTriggered: area.marcar() }
 
+    // ---------- Con TalkBack: el dedo llega por Runik ----------
+    // Con TalkBack prendido Android no le pasa el dedo a la app. Runik (versión
+    // con accesibilidad.exploracionPropia) pone una capa encima que sí lo recibe
+    // y lo manda acá: así un dedo explora y el doble toque activa, igual que sin TalkBack.
+    readonly property bool runikPasaElDedo: typeof accesibilidad !== "undefined"
+                                            && typeof accesibilidad.exploracionPropia !== "undefined"
+    Component.onCompleted: if (runikPasaElDedo) accesibilidad.exploracionPropia = true
+    Component.onDestruction: if (runikPasaElDedo) accesibilidad.exploracionPropia = false
+
+    Connections {
+        target: ex.runikPasaElDedo ? accesibilidad : null
+        ignoreUnknownSignals: true
+        function onExplorado(x, y, fase) {
+            if (fase === 0) area.actual = null      // dedo nuevo: vuelve a leer
+            if (fase === 2) { area.actual = null; return }
+            let p = ex.mapFromGlobal(x, y)
+            area.tocar(p.x, p.y)
+        }
+        function onDobleToque() {
+            ex.activarItem(area.foco)               // lo último que se dijo (lo que está bajo el dedo)
+        }
+        function onAjustado(direccion) {
+            let it = area.foco
+            let f = direccion > 0 ? "subir" : "bajar"
+            if (it && typeof it[f] === "function") it[f]()
+            else ex.hablar("Acá no hay nada para subir o bajar")
+        }
+    }
+
     // Marco alrededor del último elemento que se dijo
     Rectangle {
         id: marco

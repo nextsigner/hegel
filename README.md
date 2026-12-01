@@ -24,10 +24,13 @@ Los títulos y descripciones se leen en minúsculas y sin barras ni saltos de l�
 - Sin TalkBack, **deslizar rápido a la derecha / izquierda** en cualquier lado adelanta / retrocede 30 segundos. Con TalkBack, deslizar a los costados pasa de un control a otro.
 
 ### Cómo funciona con TalkBack
-Con TalkBack prendido, Qt no le pasa a QML el movimiento del dedo: lo usa solo para que TalkBack sepa qué hay debajo. Por eso cada control tiene una **sombra** (`Sombra.qml`), una copia invisible ubicada justo encima de lo que se ve:
-- TalkBack encuentra la sombra al pasar el dedo y lee **el mismo texto del modo exploración** (la `voz` del control).
-- Cuando TalkBack la enfoca, Qt le da el foco a la sombra, y la sombra muestra el marco naranja como el modo exploración.
-- El doble toque y el deslizar arriba / abajo llaman a `activar()`, `subir()` y `bajar()` del control real.
+Con TalkBack prendido, Android no le pasa el dedo a la app: Qt lo usa solo para su árbol de accesibilidad y QML no se entera de dónde está el dedo. Para eso hace falta **Runik con `accesibilidad.exploracionPropia`** (ver ACCESIBILIDAD.md de Runik): Hegel la activa al abrir, y Runik pone encima una capa transparente que le pasa el dedo de TalkBack al modo exploración:
+- **Un dedo** explora y dice qué hay debajo, igual que sin TalkBack.
+- **Doble toque** activa lo último que se dijo (ya no suena el rebote).
+- **Deslizar arriba / abajo** cambia el control que se dijo (volumen, listas, tiempo).
+- **Dos dedos** siguen llegando a la app como antes.
+
+Con un Runik viejo (sin esa capa) queda el respaldo de las **sombras** (`Sombra.qml`): copias invisibles de cada control con la misma `voz` y las mismas acciones, por si TalkBack llega a encontrarlas.
 
 Las sombras están **sin girar** a propósito: Qt calcula mal el rectángulo de accesibilidad de los elementos girados (toma la esquina 0,0 ya girada y le suma el tamaño sin girar), y en Hegel las listas están giradas 180° y toda la app gira 90° con la pantalla horizontal. Los controles reales quedan ignorados por TalkBack.
 
