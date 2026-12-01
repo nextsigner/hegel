@@ -304,9 +304,9 @@ Window {
                 }
             }
             Item{
-                width: xApp.width
+                width: xApp.width-volumeTrack.width   // sin meterse en la franja gris del volumen
                 height: volumeTrack.height-lvAudios.height-markersList.height-progressContainer.height-progressBar.height-parent.spacing*4
-                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.left: parent.left
                 /*MouseArea{
                     anchors.fill: parent
                     onDoubleClicked: {
@@ -499,10 +499,10 @@ Window {
                 }
             }
             Rectangle{
-                width: xApp.width
+                width: xApp.width-volumeTrack.width   // sin meterse en la franja gris del volumen
                 height: progressBar.height
                 color: apps.backgroundColor
-                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.left: parent.left
                 visible: app.playingFromCache===2
                 Text{
                     id: txtLocal
@@ -515,9 +515,9 @@ Window {
             }
             ProgressBar {
                 id: progressBar
-                width: xApp.width
+                width: xApp.width-volumeTrack.width   // sin meterse en la franja gris del volumen
                 height: app.fs*2
-                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.left: parent.left
                 from: 0
                 to: 1
                 value: 0

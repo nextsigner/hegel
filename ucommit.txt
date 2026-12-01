@@ -1,1 +1,1 @@
-Gestos: listas y tiempo hacia los costados, volumen arriba/abajo por el costado derecho
+El área del tiempo ya no se mete en la franja gris del volumen
