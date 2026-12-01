@@ -27,6 +27,7 @@ Item {
     property bool activo: false
     property Item raiz: null        // dónde se buscan los elementos (xApp)
     property Item respaldo: null    // elemento que se usa si no se encuentra otro (área de reproducción)
+    property Item zonaVertical: null // deslizar arriba/abajo en cualquier parte de su franja (de arriba a abajo) usa su subir()/bajar()
     property var principal: null    // objeto con la función hablar(t)
     property real fs: 16
     property string dicho: ""
@@ -79,15 +80,28 @@ Item {
         else hablar(describir(it) + ". No se puede activar")
     }
 
+    // ¿El punto (x, y) de ex está en la franja de zonaVertical (todo el alto de raiz)?
+    function enZonaVertical(x, y) {
+        if (!zonaVertical || !zonaVertical.visible || !raiz) return false
+        let p = raiz.mapFromItem(ex, x, y)
+        let z = zonaVertical.mapToItem(raiz, 0, 0, zonaVertical.width, zonaVertical.height)
+        return p.x >= z.x - zonaVertical.width * 0.5 && p.x <= z.x + z.width + zonaVertical.width * 0.5
+    }
+
     // Deslizamiento rápido. dx, dy en coordenadas de raiz (así funciona aunque la app esté girada)
+    //   arriba / abajo     -> subir() / bajar()        (volumen: en toda la franja derecha)
+    //   derecha / izquierda -> derecha() / izquierda() (listas, tiempo); si no hay, adelanta / retrocede 30 s
     function gesto(x0, y0, dx, dy) {
+        let it = itemEn(x0, y0)
         if (Math.abs(dy) > Math.abs(dx)) {
-            let it = itemEn(x0, y0)
             let f = dy < 0 ? "subir" : "bajar"
+            if (enZonaVertical(x0, y0)) zonaVertical[f]()
+            else if (it && typeof it[f] === "function") it[f]()
+            else hablar("Para el volumen, deslizá hacia arriba o hacia abajo por el costado derecho. En las listas y en el tiempo, deslizá hacia los costados")
+        } else {
+            let f = dx > 0 ? "derecha" : "izquierda"
             if (it && typeof it[f] === "function") it[f]()
-            else hablar("Acá no hay nada para subir o bajar. Deslizá rápido sobre el volumen, la lista de audios, los marcadores o la barra de posición")
-        } else if (principal) {
-            principal.saltar(dx > 0 ? 30000 : -30000)
+            else if (principal) principal.saltar(dx > 0 ? 30000 : -30000)
         }
     }
 
@@ -172,10 +186,13 @@ Item {
             ex.activarItem(area.foco)               // lo último que se dijo (lo que está bajo el dedo)
         }
         function onAjustado(direccion) {
+            // TalkBack: deslizar arriba / abajo con un dedo sobre lo último que se dijo
             let it = area.foco
             let f = direccion > 0 ? "subir" : "bajar"
+            let g = direccion > 0 ? "derecha" : "izquierda"
             if (it && typeof it[f] === "function") it[f]()
-            else ex.hablar("Acá no hay nada para subir o bajar")
+            else if (it && typeof it[g] === "function") it[g]()
+            else ex.hablar("Acá no hay nada para cambiar")
         }
     }
 

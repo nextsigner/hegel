@@ -155,7 +155,7 @@ Window {
             anchors.verticalCenter: parent.verticalCenter
 
             // Modo exploración
-            property string voz: "Control deslizante, Volumen " + Math.round(audioOutput.volume * 100) + " por ciento. Deslizá rápido hacia arriba o hacia abajo para cambiarlo"
+            property string voz: "Control deslizante, Volumen " + Math.round(audioOutput.volume * 100) + " por ciento. Deslizá hacia arriba o hacia abajo por el costado derecho para cambiarlo"
             function activar() { app.hablar("Volumen " + Math.round(audioOutput.volume * 100) + " por ciento. Para cambiarlo, deslizá rápido hacia arriba o hacia abajo") }
             function subir() { app.cambiarVolumen(10) }
             function bajar() { app.cambiarVolumen(-10) }
@@ -225,10 +225,10 @@ Window {
                 rotation: -180
 
                 // Modo exploración
-                property string voz: "Lista de audios. " + app.textoAudio(currentIndex) + ". Deslizá rápido hacia arriba para el siguiente o hacia abajo para el anterior. Tocá dos veces para escuchar la descripción"
+                property string voz: "Lista de audios. " + app.textoAudio(currentIndex) + ". Deslizá hacia la derecha para el siguiente o hacia la izquierda para el anterior. Tocá dos veces para escuchar la descripción"
                 function activar() { app.anunciarAudio(currentIndex) }
-                function subir() { app.cambiarAudio(1) }
-                function bajar() { app.cambiarAudio(-1) }
+                function derecha() { app.cambiarAudio(1) }
+                function izquierda() { app.cambiarAudio(-1) }
 
                 Accessible.ignored: true
 
@@ -325,10 +325,10 @@ Window {
                     anchors.centerIn: parent
 
                     // Modo exploración
-                    property string voz: "Control deslizante, Tiempo. " + app.tiempoMinutos() + ". Deslizá hacia arriba para adelantar 30 segundos o hacia abajo para retroceder. Tocá dos veces para saber dónde estás"
+                    property string voz: "Control deslizante, Tiempo. " + app.tiempoMinutos() + ". Deslizá hacia la derecha para adelantar 30 segundos o hacia la izquierda para retroceder. Tocá dos veces para saber dónde estás"
                     function activar() { app.hablar(app.dondeEstoy()) }
-                    function subir() { app.saltar(30000) }
-                    function bajar() { app.saltar(-30000) }
+                    function derecha() { app.saltar(30000) }
+                    function izquierda() { app.saltar(-30000) }
 
                     Accessible.ignored: true
                 }
@@ -557,10 +557,10 @@ Window {
                 rotation: -180
 
                 // Modo exploración
-                property string voz: "Lista de marcadores. " + app.textoMarcador(currentIndex) + ". Deslizá rápido hacia arriba para el siguiente o hacia abajo para el anterior. Tocá dos veces para ir a este marcador"
+                property string voz: "Lista de marcadores. " + app.textoMarcador(currentIndex) + ". Deslizá hacia la derecha para el siguiente o hacia la izquierda para el anterior. Tocá dos veces para ir a este marcador"
                 function activar() { app.irAlMarcador(currentIndex) }
-                function subir() { app.cambiarMarcador(1) }
-                function bajar() { app.cambiarMarcador(-1) }
+                function derecha() { app.cambiarMarcador(1) }
+                function izquierda() { app.cambiarMarcador(-1) }
 
                 Accessible.ignored: true
 
@@ -834,6 +834,7 @@ Window {
         activo: app.explorar
         raiz: xApp
         respaldo: app.capaAbierta ? null : touchArea
+        zonaVertical: app.capaAbierta ? null : volumeTrack
         principal: app
         fs: app.fs
     }
@@ -875,10 +876,7 @@ Window {
         interval: 1500
         onTriggered: {
             let g='Hegel, reproductor de audios. '
-            g+='Pasá un dedo por la pantalla para escuchar qué hay. Tocá dos veces para activar. Para pausar o reproducir, usá la barra de color que está abajo del tiempo. Sobre la lista de audios, los marcadores, la posición y el volumen, deslizá hacia arriba o hacia abajo para cambiarlos. '
-            if(!app.hayTalkback){
-                g+='Deslizá rápido a la derecha o a la izquierda para adelantar o retroceder. '
-            }
+            g+='Pasá un dedo por la pantalla para escuchar qué hay. Tocá dos veces para activar. Para pausar o reproducir, usá la barra de color que está abajo del tiempo. En las listas de audios y de marcadores, y en el tiempo, deslizá hacia los costados para cambiar. Para el volumen, deslizá hacia arriba o hacia abajo por el costado derecho. Con TalkBack, deslizá con dos dedos. '
             g+=app.textoAudio(lvAudios.currentIndex)+'.'
             app.iniciado=true
             app.hablar(g)

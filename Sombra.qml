@@ -20,7 +20,7 @@ import QtQuick
 // La sombra toma todo del control real:
 //   - lo que se lee: su "voz" (o su texto si no tiene voz)
 //   - doble toque: su activar()
-//   - deslizar arriba / abajo con un dedo: su subir() / bajar()
+//   - deslizar arriba / abajo con un dedo: su subir() / bajar() (o derecha() / izquierda())
 //
 // Uso: Sombra { de: miControl; Accessible.role: Accessible.Button }
 // No dibuja nada ni recibe toques: sin TalkBack no cambia nada.
@@ -44,11 +44,12 @@ Item {
     Accessible.focusable: true
     Accessible.onPressAction: s.hacer("activar")
     Accessible.onToggleAction: s.hacer("activar")
-    Accessible.onIncreaseAction: s.hacer("subir")
-    Accessible.onDecreaseAction: s.hacer("bajar")
+    Accessible.onIncreaseAction: s.hacer("subir") || s.hacer("derecha")
+    Accessible.onDecreaseAction: s.hacer("bajar") || s.hacer("izquierda")
 
     function hacer(f) {
-        if (de && typeof de[f] === "function") de[f]()
+        if (de && typeof de[f] === "function") { de[f](); return true }
+        return false
     }
 
     // TalkBack enfocó este control: mostrarlo como en el modo exploración

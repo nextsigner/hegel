@@ -16,18 +16,17 @@ Los títulos y descripciones se leen en minúsculas y sin barras ni saltos de l�
 ### Modo exploración (siempre activo, con o sin TalkBack)
 - **Pasar un dedo por la pantalla**: dice qué hay debajo ("Lista de audios. Audio 2 de 9…", "Volumen 70 por ciento"). Un marco naranja muestra el control y abajo aparece lo que se dijo.
 - **Doble toque**: activa el control (en la barra de color, pausa o reproduce; en el tiempo, dice dónde estás; en una lista, lee la descripción o va al marcador).
-- **Deslizar hacia arriba / abajo** sobre un control (sin TalkBack, rápido): lo cambia.
-  - Volumen: ±10 %.
-  - Lista de audios: audio siguiente / anterior.
-  - Lista de marcadores: marcador siguiente / anterior (según lo que se está escuchando).
-  - Tiempo: adelanta / retrocede 30 segundos.
-- Sin TalkBack, **deslizar rápido a la derecha / izquierda** en cualquier lado adelanta / retrocede 30 segundos. Con TalkBack, deslizar a los costados pasa de un control a otro.
+- **Deslizar rápido** (con TalkBack, con dos dedos):
+  - **A la derecha / izquierda** sobre la lista de audios: audio siguiente / anterior.
+  - **A la derecha / izquierda** sobre la lista de marcadores: marcador siguiente / anterior.
+  - **A la derecha / izquierda** sobre el tiempo (o en cualquier otro lado): adelanta / retrocede 30 segundos.
+  - **Hacia arriba / abajo por el costado derecho** (en cualquier parte de esa franja, no hace falta tocar el cuadrado blanco): sube / baja el volumen 10 %.
 
 ### Cómo funciona con TalkBack
 Con TalkBack prendido, Android no le pasa el dedo a la app: Qt lo usa solo para su árbol de accesibilidad y QML no se entera de dónde está el dedo. Para eso hace falta **Runik con `accesibilidad.exploracionPropia`** (ver ACCESIBILIDAD.md de Runik): Hegel la activa al abrir, y Runik pone encima una capa transparente que le pasa el dedo de TalkBack al modo exploración:
 - **Un dedo** explora y dice qué hay debajo, igual que sin TalkBack.
 - **Doble toque** activa lo último que se dijo (ya no suena el rebote).
-- **Deslizar arriba / abajo** cambia el control que se dijo (volumen, listas, tiempo).
+- **Deslizar arriba / abajo con un dedo** (si TalkBack lo permite) cambia el control que se dijo.
 - **Dos dedos** siguen llegando a la app como antes.
 
 Con un Runik viejo (sin esa capa) queda el respaldo de las **sombras** (`Sombra.qml`): copias invisibles de cada control con la misma `voz` y las mismas acciones, por si TalkBack llega a encontrarlas.
