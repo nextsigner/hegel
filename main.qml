@@ -124,13 +124,7 @@ Window {
             property string voz: "Botón, " + (app.reproduciendo ? "Pausar" : "Reproducir") + ". " + app.estadoReproduccion() + ". Tocá dos veces para " + (app.reproduciendo ? "pausar" : "reproducir")
             function activar() { app.alternarReproduccion() }
 
-            // TalkBack
-            Accessible.role: Accessible.Button
-            Accessible.name: app.reproduciendo ? "Pausar" : "Reproducir"
-            Accessible.description: app.estadoReproduccion() + ". Tocá dos veces para " + (app.reproduciendo ? "pausar" : "reproducir")
-            Accessible.focusable: true
-            Accessible.ignored: app.capaAbierta
-            Accessible.onPressAction: app.alternarReproduccion()
+            Accessible.ignored: true
 
             onPressed: (mouse) => {
                            startX = mouse.x;
@@ -217,14 +211,7 @@ Window {
             function subir() { app.cambiarVolumen(10) }
             function bajar() { app.cambiarVolumen(-10) }
 
-            // TalkBack
-            Accessible.role: Accessible.Slider
-            Accessible.name: "Volumen " + Math.round(audioOutput.volume * 100) + " por ciento"
-            Accessible.description: "Control deslizante. Deslizá hacia arriba o hacia abajo con un dedo para cambiarlo"
-            Accessible.focusable: true
-            Accessible.ignored: app.capaAbierta
-            Accessible.onIncreaseAction: app.cambiarVolumen(10)
-            Accessible.onDecreaseAction: app.cambiarVolumen(-10)
+            Accessible.ignored: true
 
             Rectangle {
                 id: volumeHandle
@@ -294,15 +281,7 @@ Window {
                 function subir() { app.cambiarAudio(1) }
                 function bajar() { app.cambiarAudio(-1) }
 
-                // TalkBack: la lista se maneja como un solo control (sus tarjetas se ignoran)
-                Accessible.role: Accessible.Slider
-                Accessible.name: "Lista de audios. " + app.textoAudio(currentIndex)
-                Accessible.description: "Deslizá hacia arriba con un dedo para el audio siguiente, o hacia abajo para el anterior. Tocá dos veces para escuchar la descripción"
-                Accessible.focusable: true
-                Accessible.ignored: app.capaAbierta
-                Accessible.onIncreaseAction: app.cambiarAudio(1)
-                Accessible.onDecreaseAction: app.cambiarAudio(-1)
-                Accessible.onPressAction: app.anunciarAudio(currentIndex)
+                Accessible.ignored: true
 
                 model: lmAudios
                 delegate: Rectangle {
@@ -404,24 +383,17 @@ Window {
                     property string voz: "Tiempo. " + app.tiempoMinutos() + ". Tocá dos veces para saber dónde estás"
                     function activar() { app.hablar(app.dondeEstoy()) }
 
-                    // TalkBack (por minutos, para que no cambie cada segundo)
-                    Accessible.role: Accessible.Button
-                    Accessible.name: "Tiempo. " + app.tiempoMinutos()
-                    Accessible.description: "Tocá dos veces para saber dónde estás"
-                    Accessible.focusable: true
-                    Accessible.ignored: app.capaAbierta
-                    Accessible.onPressAction: app.hablar(app.dondeEstoy())
+                    Accessible.ignored: true
                 }
                 Button{
+                    id: botonHerramientas
                     text: "Recargar"
                     onClicked: {
                         xTools.visible=true
                     }
                     property string voz: "Botón, Herramientas. Para recargar o eliminar el audio"
                     function activar() { xTools.visible=true }
-                    Accessible.name: "Herramientas"
-                    Accessible.description: "Para recargar o eliminar el audio"
-                    Accessible.ignored: app.capaAbierta
+                    Accessible.ignored: true
                 }
                 Button{
                     id: botonExplorar
@@ -431,9 +403,7 @@ Window {
                     onClicked: app.alternarExploracion()
                     property string voz: "Botón, Modo exploración, " + (app.explorar ? "activado. Tocá dos veces para desactivarlo" : "desactivado. Tocá dos veces para activarlo")
                     function activar() { app.alternarExploracion() }
-                    Accessible.name: "Modo exploración " + (app.explorar ? "activado" : "desactivado")
-                    Accessible.description: "Con el modo exploración, la app dice qué hay debajo del dedo"
-                    Accessible.ignored: app.capaAbierta
+                    Accessible.ignored: true
                 }
             }
             Rectangle {
@@ -465,14 +435,7 @@ Window {
                 function subir() { app.saltar(30000) }
                 function bajar() { app.saltar(-30000) }
 
-                // TalkBack
-                Accessible.role: Accessible.Slider
-                Accessible.name: "Posición. " + app.tiempoMinutos()
-                Accessible.description: "Deslizá hacia arriba con un dedo para adelantar 30 segundos, o hacia abajo para retroceder 30 segundos"
-                Accessible.focusable: true
-                Accessible.ignored: app.capaAbierta
-                Accessible.onIncreaseAction: app.saltar(30000)
-                Accessible.onDecreaseAction: app.saltar(-30000)
+                Accessible.ignored: true
 
                 Text {
                     Accessible.ignored: true
@@ -539,6 +502,8 @@ Window {
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: app.playingFromCache===2
                 Text{
+                    id: txtLocal
+                    Accessible.ignored: true
                     text: 'Archivo de audio local (Descargado)'
                     font.pixelSize: app.fs
                     color: apps.fontColor
@@ -555,8 +520,7 @@ Window {
                 value: 0
                 visible: app.descargando
                 property string voz: "Barra de descarga, " + Math.round(value * 100) + " por ciento"
-                Accessible.name: "Descarga del audio, " + Math.round(value * 100) + " por ciento"
-                Accessible.ignored: app.capaAbierta
+                Accessible.ignored: true
                 //visible: app.playingFromCache===1
                 /*Rectangle{
                     color: 'transparent'
@@ -595,15 +559,7 @@ Window {
                 function subir() { app.cambiarMarcador(1) }
                 function bajar() { app.cambiarMarcador(-1) }
 
-                // TalkBack: la lista se maneja como un solo control (sus tarjetas se ignoran)
-                Accessible.role: Accessible.Slider
-                Accessible.name: "Lista de marcadores. " + app.textoMarcador(currentIndex)
-                Accessible.description: "Deslizá hacia arriba con un dedo para ir al marcador siguiente, o hacia abajo para el anterior. Tocá dos veces para ir a este marcador"
-                Accessible.focusable: true
-                Accessible.ignored: app.capaAbierta
-                Accessible.onIncreaseAction: app.cambiarMarcador(1)
-                Accessible.onDecreaseAction: app.cambiarMarcador(-1)
-                Accessible.onPressAction: app.irAlMarcador(currentIndex)
+                Accessible.ignored: true
 
                 model: lm
                 delegate: Rectangle {
@@ -740,18 +696,20 @@ Window {
                 spacing: app.fs
                 anchors.centerIn: parent
                 Text{
+                    id: txtHerramientas
+                    Accessible.ignored: true
                     text: "Herramientas"
                     font.pixelSize: app.fs*1.5
                     color: apps.fontColor
                 }
                 Button{
+                    id: botonRecargar
+                    Accessible.ignored: true
                     text: "Recargar"
                     font.pixelSize: app.fs*1.5
                     anchors.horizontalCenter: parent.horizontalCenter
                     property string voz: "Botón, Recargar. Borra el audio guardado y lo vuelve a descargar"
                     function activar() { clicked() }
-                    Accessible.name: "Recargar"
-                    Accessible.description: "Borra el audio guardado y lo vuelve a descargar"
                     onClicked: {
                         app.hablar("Recargando el audio")
                         let fp=(""+mediaPlayer.source).replace('file:', '')
@@ -786,13 +744,13 @@ Window {
                     }
                 }
                 Button{
+                    id: botonEliminar
+                    Accessible.ignored: true
                     text: "Eliminar Audio"
                     font.pixelSize: app.fs*1.5
                     anchors.horizontalCenter: parent.horizontalCenter
                     property string voz: "Botón, Eliminar audio. Borra del teléfono el audio guardado"
                     function activar() { clicked() }
-                    Accessible.name: "Eliminar audio"
-                    Accessible.description: "Borra del teléfono el audio guardado"
                     onClicked: {
                         mediaPlayer.stop()
                         let fp=(""+mediaPlayer.source).replace('file:', '')
@@ -811,12 +769,12 @@ Window {
                     }
                 }
                 Button{
+                    id: botonListo
+                    Accessible.ignored: true
                     text: "Listo"
                     anchors.horizontalCenter: parent.horizontalCenter
                     property string voz: "Botón, Listo. Cierra las herramientas y vuelve al reproductor"
                     function activar() { clicked() }
-                    Accessible.name: "Listo"
-                    Accessible.description: "Cierra las herramientas y vuelve al reproductor"
                     onClicked: {
                         xTools.visible=false
                         app.hablar("Volviste al reproductor")
@@ -846,6 +804,7 @@ Window {
             }
             Text{
                 id: log
+                Accessible.ignored: true
                 width: parent.width-app.fs
                 color: 'white'
                 wrapMode: Text.WordWrap
@@ -853,13 +812,14 @@ Window {
                 anchors.centerIn: parent
             }
             Button{
+                id: botonCerrarLog
+                Accessible.ignored: true
                 text: "Cerrar"
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 onClicked: xLog.visible=false
                 property string voz: "Botón, Cerrar mensajes"
                 function activar() { clicked() }
-                Accessible.name: "Cerrar mensajes"
             }
         }
     }
@@ -873,6 +833,133 @@ Window {
         respaldo: app.capaAbierta ? null : touchArea
         principal: app
         fs: app.fs
+    }
+
+    // ---------- Capa de TalkBack ----------
+    // Sombras invisibles y sin girar de cada control (ver Sombra.qml): así TalkBack
+    // encuentra los controles al pasar el dedo aunque las listas o la app estén giradas.
+    // El orden de acá es el orden en el que TalkBack los recorre al deslizar a los costados.
+    Item {
+        id: capaTalkback
+        anchors.fill: parent
+        z: 60
+
+        // --- Reproductor ---
+        Sombra {
+            de: touchArea
+            activa: !app.capaAbierta
+            Accessible.role: Accessible.Button
+            Accessible.name: app.reproduciendo ? "Pausar" : "Reproducir"
+            Accessible.description: app.estadoReproduccion() + ". Tocá dos veces para " + (app.reproduciendo ? "pausar" : "reproducir")
+            Accessible.onPressAction: app.alternarReproduccion()
+        }
+        Sombra {
+            de: lvAudios
+            activa: !app.capaAbierta
+            Accessible.role: Accessible.Slider
+            Accessible.name: "Lista de audios. " + app.textoAudio(lvAudios.currentIndex)
+            Accessible.description: "Deslizá hacia arriba con un dedo para el audio siguiente, o hacia abajo para el anterior. Tocá dos veces para escuchar la descripción"
+            Accessible.onIncreaseAction: app.cambiarAudio(1)
+            Accessible.onDecreaseAction: app.cambiarAudio(-1)
+            Accessible.onPressAction: app.anunciarAudio(lvAudios.currentIndex)
+        }
+        Sombra {
+            de: txtCentral
+            activa: !app.capaAbierta
+            Accessible.role: Accessible.Button
+            Accessible.name: "Tiempo. " + app.tiempoMinutos()   // por minutos, para que no cambie cada segundo
+            Accessible.description: "Tocá dos veces para saber dónde estás"
+            Accessible.onPressAction: app.hablar(app.dondeEstoy())
+        }
+        Sombra {
+            de: botonHerramientas
+            activa: !app.capaAbierta
+            Accessible.role: Accessible.Button
+            Accessible.name: "Herramientas"
+            Accessible.description: "Para recargar o eliminar el audio"
+            Accessible.onPressAction: xTools.visible=true
+        }
+        Sombra {
+            de: progressContainer
+            activa: !app.capaAbierta
+            Accessible.role: Accessible.Slider
+            Accessible.name: "Posición. " + app.tiempoMinutos()
+            Accessible.description: "Deslizá hacia arriba con un dedo para adelantar 30 segundos, o hacia abajo para retroceder 30 segundos"
+            Accessible.onIncreaseAction: app.saltar(30000)
+            Accessible.onDecreaseAction: app.saltar(-30000)
+        }
+        Sombra {
+            de: progressBar
+            activa: !app.capaAbierta && app.descargando
+            Accessible.role: Accessible.ProgressBar
+            Accessible.name: "Descarga del audio, " + Math.round(progressBar.value * 100) + " por ciento"
+        }
+        Sombra {
+            de: txtLocal
+            activa: !app.capaAbierta
+            Accessible.role: Accessible.StaticText
+            Accessible.name: "Archivo de audio local, ya descargado"
+        }
+        Sombra {
+            de: markersList
+            activa: !app.capaAbierta
+            Accessible.role: Accessible.Slider
+            Accessible.name: "Lista de marcadores. " + app.textoMarcador(markersList.currentIndex)
+            Accessible.description: "Deslizá hacia arriba con un dedo para ir al marcador siguiente, o hacia abajo para el anterior. Tocá dos veces para ir a este marcador"
+            Accessible.onIncreaseAction: app.cambiarMarcador(1)
+            Accessible.onDecreaseAction: app.cambiarMarcador(-1)
+            Accessible.onPressAction: app.irAlMarcador(markersList.currentIndex)
+        }
+        Sombra {
+            de: volumeTrack
+            activa: !app.capaAbierta
+            Accessible.role: Accessible.Slider
+            Accessible.name: "Volumen " + Math.round(audioOutput.volume * 100) + " por ciento"
+            Accessible.description: "Deslizá hacia arriba o hacia abajo con un dedo para cambiarlo"
+            Accessible.onIncreaseAction: app.cambiarVolumen(10)
+            Accessible.onDecreaseAction: app.cambiarVolumen(-10)
+        }
+
+        // --- Herramientas (solo se ven con Herramientas abierta) ---
+        Sombra {
+            de: txtHerramientas
+            Accessible.role: Accessible.StaticText
+            Accessible.name: "Herramientas"
+        }
+        Sombra {
+            de: botonRecargar
+            Accessible.role: Accessible.Button
+            Accessible.name: "Recargar"
+            Accessible.description: "Borra el audio guardado y lo vuelve a descargar"
+            Accessible.onPressAction: botonRecargar.clicked()
+        }
+        Sombra {
+            de: botonEliminar
+            Accessible.role: Accessible.Button
+            Accessible.name: "Eliminar audio"
+            Accessible.description: "Borra del teléfono el audio guardado"
+            Accessible.onPressAction: botonEliminar.clicked()
+        }
+        Sombra {
+            de: botonListo
+            Accessible.role: Accessible.Button
+            Accessible.name: "Listo"
+            Accessible.description: "Cierra las herramientas y vuelve al reproductor"
+            Accessible.onPressAction: botonListo.clicked()
+        }
+
+        // --- Mensajes ---
+        Sombra {
+            de: log
+            Accessible.role: Accessible.StaticText
+            Accessible.name: log.text.replace(/<br>/g, ". ")
+        }
+        Sombra {
+            de: botonCerrarLog
+            Accessible.role: Accessible.Button
+            Accessible.name: "Cerrar mensajes"
+            Accessible.onPressAction: botonCerrarLog.clicked()
+        }
     }
 
     // Saludo inicial: se dice una vez, cuando ya están cargados los audios

@@ -1,1 +1,1 @@
-Accesibilidad para no videntes: voz en cada acción, modo exploración y TalkBack
+TalkBack encuentra los controles al pasar el dedo: capa de sombras sin girar

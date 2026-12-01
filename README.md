@@ -45,6 +45,8 @@ Con TalkBack prendido el modo exploración se apaga solo. Cada parte de la panta
 | Posición | Control deslizante | — | ±30 segundos |
 | Lista de marcadores | Control deslizante | Va al marcador y lee su descripción | Marcador siguiente / anterior |
 
+Al pasar el dedo por la pantalla con TalkBack, cada control se encuentra donde se ve. Para eso hay una **capa de sombras** (`Sombra.qml`): Qt calcula mal el rectángulo de accesibilidad de los elementos girados (toma la esquina 0,0 ya girada y le suma el tamaño sin girar), y en Hegel las listas están giradas 180° y toda la app gira 90° con la pantalla horizontal. Las sombras son copias invisibles y sin girar de cada control, ubicadas justo encima de lo que se ve y con el nombre y las acciones para TalkBack; los controles reales quedan ignorados por TalkBack.
+
 Las tarjetas de las listas se ignoran para TalkBack: cada lista es un solo control. El tiempo se anuncia por minutos para que TalkBack no lo relea cada segundo. Cuando se abre Herramientas, lo de abajo queda oculto para TalkBack.
 
 ### Teclado
@@ -52,5 +54,6 @@ Espacio: pausa/reproduce · Flechas izquierda/derecha: ±30 s · Flechas arriba/
 
 ## Archivos
 - `main.qml`: reproductor, voz y propiedades de accesibilidad.
+- `Sombra.qml`: copia invisible y sin girar de un control, para que TalkBack lo encuentre al pasar el dedo.
 - `Exploracion.qml`: capa del modo exploración (para que un elemento lo encuentre, se le pone `property string voz` y, si corresponde, `function activar()`, `subir()` y `bajar()`).
 - `Marcadores.qml`: lista de audios y marcadores.
