@@ -1,1 +1,1 @@
-Barra de color solo pausa/reproduce; casilla con texto a la izquierda; voz sin explicaciones
+Ortografía de Marcadores.qml

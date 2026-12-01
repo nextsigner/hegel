@@ -5,32 +5,32 @@ Item{
     property var j: ({items:[]})
     Component.onCompleted: {
         //Item 1
-        addItem("https://github.com/nextsigner/hegel/releases/download/filosof%C3%ADa/hegel_1_p1.wav", "Enrique Pedro Mesa\nHEGEL (1.1/1.3)/3", "Realiad y Dialéctica")
+        addItem("https://github.com/nextsigner/hegel/releases/download/filosof%C3%ADa/hegel_1_p1.wav", "Enrique Pedro Mesa\nHEGEL (1.1/1.3)/3", "Realidad y Dialéctica")
 
         addMarc(
                     "Preámbulo introductorio",
-                    "Se explica en qué consistirán las siguientes explicaciones sobre Hegel en esta calse.",
+                    "Se explica en qué consistirán las siguientes explicaciones sobre Hegel en esta clase.",
                     getHmsToMs(0, 0, 33)
                     )
         addMarc(
                     "Idea 1: LA REALIDAD",
-                    "¿Qué es la realidad? Es todo lo que hay. PRESENTE PERMANENTE (contínuo).",
+                    "¿Qué es la realidad? Es todo lo que hay. PRESENTE PERMANENTE (continuo).",
                     getHmsToMs(0, 3, 32)
                     )
         addMarc(
-                    "Idea 2: LA HISTÓRIA",
-                    "La história demuestra que la realidad no es fija. La realidad se transforma.",
+                    "Idea 2: LA HISTORIA",
+                    "La historia demuestra que la realidad no es fija. La realidad se transforma.",
                     getHmsToMs(0, 7, 19)
                     )
         addMarc(
                     "Idea 3: NUEVA DEFINICIÓN DE REALIDAD",
-                    "La temporalirad. LA REALIDAD ES LO QUE HAY, LO QUE ES, LO QUE FUÉ Y LO QUE SERÁ. La realidad es TODO lo que ES sin importar cuándo.",
+                    "La temporalidad. LA REALIDAD ES LO QUE HAY, LO QUE ES, LO QUE FUE Y LO QUE SERÁ. La realidad es TODO lo que ES sin importar cuándo.",
                     getHmsToMs(0, 10, 31)
                     )
 
         addMarc(
                     "Idea 4: EL MOTOR (EL DESARROLLO DEL ESPÍRITU ABSOLUTO)",
-                    "El motor podría ser IRRACIONAL. Hegel afirma que es RACIONAL porque hay un ORDEN y SENTIDO. Busca EL DESARROLLO DE LA HISTÓRIA, LA RAZÓN y el ESPÍRITU ABSOLUTO.",
+                    "El motor podría ser IRRACIONAL. Hegel afirma que es RACIONAL porque hay un ORDEN y SENTIDO. Busca EL DESARROLLO DE LA HISTORIA, LA RAZÓN y el ESPÍRITU ABSOLUTO.",
                     getHmsToMs(0, 13, 16)
                     )
 
@@ -43,7 +43,7 @@ Item{
 
         addMarc(
                     "EL DESARROLLO DE LA RAZÓN",
-                    "¿Qué es?. Superando lo real, la razón al avanzar busca que a la REALIDAD QUE HAY LE PIDE CADA VEZ MÁS. Camino a la RACIONALIDAD ABSOLUTA.",
+                    "¿Qué es? Superando lo real, la razón al avanzar busca que a la REALIDAD QUE HAY LE PIDE CADA VEZ MÁS. Camino a la RACIONALIDAD ABSOLUTA.",
                     getHmsToMs(0, 0, 0)
                     )
         addMarc(
@@ -54,12 +54,12 @@ Item{
 
         addMarc(
                     "LA AUTOCONSCIENCIA",
-                    "Una mayor abstracción lleva a una mayor AUTOCONSCIENCIA. La historia va comprendiéndose a sí mismo.",
+                    "Una mayor abstracción lleva a una mayor AUTOCONSCIENCIA. La historia va comprendiéndose a sí misma.",
                     getHmsToMs(0, 6, 9)
                     )
         addMarc(
                     "LA DIALÉCTICA",
-                    "La dialéctica es lo que permite es DESARROLLO DE LA HISTORIA. El elemento clave es LA NEGACIÓN . La NEGATIVIDAD por encima del CAMBIO, lo DISTINTO y lo CONTRARIO.",
+                    "La dialéctica es lo que permite el DESARROLLO DE LA HISTORIA. El elemento clave es LA NEGACIÓN. La NEGATIVIDAD por encima del CAMBIO, lo DISTINTO y lo CONTRARIO.",
                     getHmsToMs(0, 7, 44)
                     )
 
@@ -73,11 +73,11 @@ Item{
         addItem(
                     "https://github.com/nextsigner/hegel/releases/download/filosof%C3%ADa/hegel_1_p3.wav",
                     "Enrique Pedro Mesa\nHEGEL (1.3/1.3)/3",
-                    "Tésis, Antítesis y Síntesis. Idealismo Absoluto. Todo cambia por la razón."
+                    "Tesis, Antítesis y Síntesis. Idealismo Absoluto. Todo cambia por la razón."
                     )
 
         addMarc(
-                    "TÉSIS, ANTÍTESIS Y SÍNTESIS",
+                    "TESIS, ANTÍTESIS Y SÍNTESIS",
                     "Superación de la negatividad.",
                     getHmsToMs(0, 0, 0)
                     )
@@ -88,11 +88,11 @@ Item{
                     )
         addMarc(
                     "TODO CAMBIA POR LA RAZÓN",
-                    "NADA ESCAPA A LA RAZÓN. La razón determina el cambio/proceso de todo. La razón del Espítiru Absoluto que se encuentra a sí mismo.",
+                    "NADA ESCAPA A LA RAZÓN. La razón determina el cambio/proceso de todo. La razón del Espíritu Absoluto que se encuentra a sí mismo.",
                     getHmsToMs(0, 5, 32)
                     )
         addMarc(
-                    "EL FINAL DE LA HISTÓRIA",
+                    "EL FINAL DE LA HISTORIA",
                     "El final del proceso es, TODO LO REAL ES RACIONAL Y TODO LO RACIONAL ES LO REAL. La metáfora de la Lechuza de Minerva. Solo se conoce la realidad y la verdad al final.",
                     getHmsToMs(0, 8, 31)
                     )
@@ -111,13 +111,13 @@ Item{
 
 
         addMarc(
-                    "Introducción a la °2 parte",
+                    "Introducción a la 2.ª parte",
                     "Se introduce al contexto de lo que se explicará a continuación.",
                     getHmsToMs(0, 0, 45)
                     )
         addMarc(
                     "EL CONOCIMIENTO SEGÚN HEGEL",
-                    "Si el conocimiento fuera por correspodencia solo podríamos conocer este momento pero como la realidad está permanentemente cambiando no conoceriamos la UNA PARTE de la realidad.",
+                    "Si el conocimiento fuera por correspondencia solo podríamos conocer este momento, pero como la realidad está permanentemente cambiando solo conoceríamos UNA PARTE de la realidad.",
                     getHmsToMs(0, 0, 45)
                     )
         addMarc(
@@ -157,24 +157,24 @@ Item{
 
         addMarc(
                     "Los PASOS DEL CONOCIMIENTO",
-                    "Cómo conozco. Para conocer es necesario que la consciencia perciba algo distinto (OBJETO aparentemente real). El objeto será PARA SÍ y EN SÍ",
+                    "Cómo conozco. Para conocer es necesario que la consciencia perciba algo distinto (OBJETO aparentemente real). El objeto será PARA SÍ y EN SÍ.",
                     getHmsToMs(0, 0, 0)
                     )
 
         addMarc(
                     "¿Qué busca la consciencia?",
-                    "La consciencia universal busca EL CONCEPTO UNIVERSAL, la DEFINICIÓN UNIVERSAL que sirva para cualquier caso, ocación o elemento, la NEGACIÓN DEL PARTICULAR.",
+                    "La consciencia universal busca EL CONCEPTO UNIVERSAL, la DEFINICIÓN UNIVERSAL que sirva para cualquier caso, ocasión o elemento, la NEGACIÓN DEL PARTICULAR.",
                     getHmsToMs(0, 5, 50)
                     )
         addMarc(
                     "¿Cómo superamos la NEGATIVIDAD?",
-                    "Se supera dominando al PARTICULAR. Siendo capaz de subsumirlo en el concepto y el PARTICULAR DEJA DE SER. Ahora el concepto es ahora EN SÍ Y PARA SÍ.",
+                    "Se supera dominando al PARTICULAR. Siendo capaz de subsumirlo en el concepto y el PARTICULAR DEJA DE SER. Ahora el concepto es EN SÍ Y PARA SÍ.",
                     getHmsToMs(0, 7, 12)
                     )
 
         addMarc(
-                    "ESPÍRiTU ABSOLUTO",
-                    "La realidad es movimiento y es dialéctica. El particular cambia y vuelve a ser un ENTE, un PARA SÍ, otra vez el esfuerso del CONCEPTO y así hasta la llegada del ESPÍRiTU ABSOLUTO.",
+                    "ESPÍRITU ABSOLUTO",
+                    "La realidad es movimiento y es dialéctica. El particular cambia y vuelve a ser un ENTE, un PARA SÍ, otra vez el esfuerzo del CONCEPTO y así hasta la llegada del ESPÍRITU ABSOLUTO.",
                     getHmsToMs(0, 8, 12)
                     )
 
@@ -186,7 +186,7 @@ Item{
 
         addMarc(
                     "IDEALISMO ABSOLUTO",
-                    "¿De donde sale el Idealismo Absoluto?. El objeto solo es objeto porque está en la consciencia. Son MOMENTOS de la consciencia. No existe NADA FUERA DE LA CONSCIENCIA DEL ESTPÍRITU ABSOLUTO que se desarrolla.",
+                    "¿De dónde sale el Idealismo Absoluto? El objeto solo es objeto porque está en la consciencia. Son MOMENTOS de la consciencia. No existe NADA FUERA DE LA CONSCIENCIA DEL ESPÍRITU ABSOLUTO que se desarrolla.",
                     getHmsToMs(0, 14, 16)
                     )
 
@@ -201,7 +201,7 @@ Item{
         addItem(
                     "https://github.com/nextsigner/hegel/releases/download/filosof%C3%ADa/hegel_2_p3.wav",
                     "Enrique Pedro Mesa\nHEGEL (2.3/2.3)/3",
-                    "Resumen general de los explicado en el video divulgativo 2 sobre Hegel."
+                    "Resumen general de lo explicado en el video divulgativo 2 sobre Hegel."
                     )
 
         addMarc(
@@ -211,7 +211,7 @@ Item{
                     )
         addMarc(
                     "Resumen",
-                    "Realidad y conocimiento. Buscamos conocer la realidad en SI, el NOUMENO KANTIANO negado pro SHOPENHOWER.",
+                    "Realidad y conocimiento. Buscamos conocer la realidad en SI, el NOUMENO KANTIANO negado por SCHOPENHAUER.",
                     getHmsToMs(0, 0, 56)
                     )
 
@@ -219,7 +219,7 @@ Item{
         addItem(
                     "https://github.com/nextsigner/hegel/releases/download/filosof%C3%ADa/hegel_3_p1.wav",
                     "Enrique Pedro Mesa\nHEGEL (3.1/3.3)/3",
-                    "Del Libro la Fenomenología del Espítitu. La Autoconsciencia. Dialéctica del amo y el esclavo. La consciencia infeliz."
+                    "Del Libro la Fenomenología del Espíritu. La Autoconsciencia. Dialéctica del amo y el esclavo. La consciencia infeliz."
                     )
         addMarc(
                     "Introducción al video 3",
@@ -228,12 +228,12 @@ Item{
                     )
         addMarc(
                     "3 Momentos del Espíritu",
-                    "Cuando esos 3 momentos se eencuentren en el despliegue del Espíritu Absoluto. Se desarrolla en el TIEMPO, EN LA HISTÓRIA a traves de 3 momentos en COLUMNAS PARALELAS.",
+                    "Cuando esos 3 momentos se encuentren en el despliegue del Espíritu Absoluto. Se desarrolla en el TIEMPO, EN LA HISTORIA a través de 3 momentos en COLUMNAS PARALELAS.",
                     getHmsToMs(0, 2, 35)
                     )
         addMarc(
                     "El ESPÍRITU SUBJETIVO",
-                    "Es el Desarrollo de la CONSCIENCIA/AUTOCONSCIENCIA del individuo sobre SÍ MISMO. Va de lo FÄCTICO a las RELACIONES. Descubrir que HAY OTRAS CONSCIENCIAS.",
+                    "Es el Desarrollo de la CONSCIENCIA/AUTOCONSCIENCIA del individuo sobre SÍ MISMO. Va de lo FÁCTICO a las RELACIONES. Descubrir que HAY OTRAS CONSCIENCIAS.",
                     getHmsToMs(0, 5, 55)
                     )
         addMarc(
@@ -273,13 +273,13 @@ Item{
 
 
         addMarc(
-                    "El Espítiritu OBJETIVO (ALIENACIÓN)",
+                    "El Espíritu OBJETIVO (ALIENACIÓN)",
                     "Las instituciones. El espíritu sale de sí al mundo para realizarse. LA ALIENACIÓN.",
                     getHmsToMs(0, 4, 27)
                     )
         addMarc(
-                    "LA EPICIDAD",
-                    "La epicidad sería el ESTADO y el DERECHO. Aquí ya no corre el YO, corre el NOSOTROS.",
+                    "LA ETICIDAD",
+                    "La eticidad sería el ESTADO y el DERECHO. Aquí ya no corre el YO, corre el NOSOTROS.",
                     getHmsToMs(0, 6, 19)
                     )
         addMarc(
@@ -293,7 +293,7 @@ Item{
                     getHmsToMs(0, 12, 39)
                     )
         addMarc(
-                    "EL ESPÏRITU ABSOLUTO",
+                    "EL ESPÍRITU ABSOLUTO",
                     "Es cuando surge ya el REENCUENTRO CONSIGO MISMO DEL ESPÍRITU ABSOLUTO.",
                     getHmsToMs(0, 15, 33)
                     )
@@ -305,7 +305,7 @@ Item{
                     )
         addMarc(
                     "El Reencuentro del Espíritu Absoluto",
-                    "Es a traves del arte, la religión y la filosofía.",
+                    "Es a través del arte, la religión y la filosofía.",
                     getHmsToMs(0, 0, 0)
                     )
         addMarc(
@@ -317,18 +317,18 @@ Item{
 
         addMarc(
                     "LA RELIGIÓN",
-                    "La religión está limitado por su carácter NO CONCEPTUAL. Tiene una VERDAD NO REPRESENTATIVA. Hay que CREER o CREER. Asunto de FÉ.",
+                    "La religión está limitada por su carácter NO CONCEPTUAL. Tiene una VERDAD NO REPRESENTATIVA. Hay que CREER o CREER. Asunto de FE.",
                     getHmsToMs(0, 4, 50)
                     )
 
 
         addMarc(
                     "LA FILOSOFÍA",
-                    "La filosofía es pura actividad discursiva y conceptual.+",
+                    "La filosofía es pura actividad discursiva y conceptual.",
                     getHmsToMs(0, 7, 0)
                     )
         addMarc(
-                    "EL FÍN DE LA HISTÓRIA",
+                    "EL FIN DE LA HISTORIA",
                     "La superación de toda contradicción y el final del despliegue del Espíritu Absoluto.",
                     getHmsToMs(0, 9, 8)
                     )
