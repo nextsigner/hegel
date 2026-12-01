@@ -13,47 +13,31 @@ La voz sale por el mejor medio disponible:
 
 Los títulos y descripciones se leen en minúsculas y sin barras ni saltos de línea, para que la voz no deletree las palabras en MAYÚSCULAS.
 
-### Sin TalkBack, modo normal
-- **Tocar el centro de la pantalla**: pausa o reproduce. Dice "Pausado, vas por 3 minutos de 15".
-- **Deslizar a la derecha / izquierda**: adelanta / retrocede (cuanto más largo el deslizamiento, más salta). Dice cuánto saltó y por dónde va.
-- **Mantener el dedo apretado 1,5 segundos**: activa el modo exploración.
-
-### Sin TalkBack, modo exploración (viene activado)
-Es el mismo sistema que se probó en runik-ejemplo:
-- **Apoyar y arrastrar un dedo**: dice qué hay debajo ("Lista de audios. Audio 2 de 9…", "Control deslizante, Volumen 70 por ciento"). Un marco naranja muestra el elemento.
-- **Doble toque**: activa lo que está debajo (en el centro, pausa o reproduce; en el tiempo, dice dónde estás).
-- **Deslizar rápido hacia arriba / abajo** sobre un control: lo cambia.
+### Modo exploración (siempre activo, con o sin TalkBack)
+- **Pasar un dedo por la pantalla**: dice qué hay debajo ("Lista de audios. Audio 2 de 9…", "Volumen 70 por ciento"). Un marco naranja muestra el control y abajo aparece lo que se dijo.
+- **Doble toque**: activa el control (en el centro, pausa o reproduce; en el tiempo, dice dónde estás; en una lista, lee la descripción o va al marcador).
+- **Deslizar hacia arriba / abajo** sobre un control (sin TalkBack, rápido): lo cambia.
   - Volumen: ±10 %.
   - Lista de audios: audio siguiente / anterior.
   - Lista de marcadores: marcador siguiente / anterior (según lo que se está escuchando).
   - Barra de posición: adelanta / retrocede 30 segundos.
-- **Deslizar rápido a la derecha / izquierda** en cualquier lado: adelanta / retrocede 30 segundos.
-- Para salir: el botón **Exploración: sí** (arriba a la derecha del tiempo), con doble toque.
+- Sin TalkBack, **deslizar rápido a la derecha / izquierda** en cualquier lado adelanta / retrocede 30 segundos. Con TalkBack, deslizar a los costados pasa de un control a otro.
 
-La elección del modo queda guardada.
+### Cómo funciona con TalkBack
+Con TalkBack prendido, Qt no le pasa a QML el movimiento del dedo: lo usa solo para que TalkBack sepa qué hay debajo. Por eso cada control tiene una **sombra** (`Sombra.qml`), una copia invisible ubicada justo encima de lo que se ve:
+- TalkBack encuentra la sombra al pasar el dedo y lee **el mismo texto del modo exploración** (la `voz` del control).
+- Cuando TalkBack la enfoca, Qt le da el foco a la sombra, y la sombra muestra el marco naranja como el modo exploración.
+- El doble toque y el deslizar arriba / abajo llaman a `activar()`, `subir()` y `bajar()` del control real.
 
-### Con TalkBack
-Con TalkBack prendido el modo exploración se apaga solo. Cada parte de la pantalla es un control de TalkBack:
+Las sombras están **sin girar** a propósito: Qt calcula mal el rectángulo de accesibilidad de los elementos girados (toma la esquina 0,0 ya girada y le suma el tamaño sin girar), y en Hegel las listas están giradas 180° y toda la app gira 90° con la pantalla horizontal. Los controles reales quedan ignorados por TalkBack.
 
-| Control | Tipo | Doble toque | Deslizar arriba / abajo con un dedo |
-|---------|------|-------------|------|
-| Reproducir / Pausar | Botón | Pausa o reproduce | — |
-| Volumen | Control deslizante | — | ±10 % |
-| Lista de audios | Control deslizante | Lee la descripción del audio | Audio siguiente / anterior |
-| Tiempo | Botón | Dice dónde estás (audio, tema, tiempo y volumen) | — |
-| Herramientas | Botón | Abre Recargar / Eliminar audio / Listo | — |
-| Posición | Control deslizante | — | ±30 segundos |
-| Lista de marcadores | Control deslizante | Va al marcador y lee su descripción | Marcador siguiente / anterior |
-
-Al pasar el dedo por la pantalla con TalkBack, cada control se encuentra donde se ve. Para eso hay una **capa de sombras** (`Sombra.qml`): Qt calcula mal el rectángulo de accesibilidad de los elementos girados (toma la esquina 0,0 ya girada y le suma el tamaño sin girar), y en Hegel las listas están giradas 180° y toda la app gira 90° con la pantalla horizontal. Las sombras son copias invisibles y sin girar de cada control, ubicadas justo encima de lo que se ve y con el nombre y las acciones para TalkBack; los controles reales quedan ignorados por TalkBack.
-
-Las tarjetas de las listas se ignoran para TalkBack: cada lista es un solo control. El tiempo se anuncia por minutos para que TalkBack no lo relea cada segundo. Cuando se abre Herramientas, lo de abajo queda oculto para TalkBack.
+Orden al deslizar a los costados con TalkBack: Reproducir/Pausar, Lista de audios, Tiempo, Herramientas, Posición, Marcadores, Volumen.
 
 ### Teclado
-Espacio: pausa/reproduce · Flechas izquierda/derecha: ±30 s · Flechas arriba/abajo: volumen · RePág/AvPág: audio anterior/siguiente · Ctrl+flechas: marcador anterior/siguiente · I: dónde estoy · E: modo exploración · Esc: salir.
+Espacio: pausa/reproduce · Flechas izquierda/derecha: ±30 s · Flechas arriba/abajo: volumen · RePág/AvPág: audio anterior/siguiente · Ctrl+flechas: marcador anterior/siguiente · I: dónde estoy · Esc: salir.
 
 ## Archivos
 - `main.qml`: reproductor, voz y propiedades de accesibilidad.
-- `Sombra.qml`: copia invisible y sin girar de un control, para que TalkBack lo encuentre al pasar el dedo.
+- `Sombra.qml`: copia invisible y sin girar de un control: hace que el modo exploración funcione con TalkBack.
 - `Exploracion.qml`: capa del modo exploración (para que un elemento lo encuentre, se le pone `property string voz` y, si corresponde, `function activar()`, `subir()` y `bajar()`).
 - `Marcadores.qml`: lista de audios y marcadores.

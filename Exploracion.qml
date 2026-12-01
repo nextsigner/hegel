@@ -1,6 +1,8 @@
 import QtQuick
 
-// MODO EXPLORACIÓN de Hegel (hecho por la app, sin TalkBack).
+// MODO EXPLORACIÓN de Hegel. Está siempre activo.
+// Sin TalkBack lo hace todo esta capa. Con TalkBack, Qt no le pasa el dedo a
+// QML: TalkBack elige el control y su sombra (Sombra.qml) llama a mostrar().
 // Es el mismo sistema que se probó en runik-ejemplo:
 //   - Apoyar y arrastrar un dedo (o pasar el mouse): se dice qué hay debajo.
 //   - Doble toque: activa lo que está debajo (o lo último que se dijo).
@@ -59,6 +61,15 @@ Item {
         if (!it) return ""
         if (tieneVoz(it)) return it.voz
         return "Texto: " + it.text
+    }
+
+    // Con TalkBack: la sombra del control avisa que TalkBack lo enfocó.
+    // TalkBack ya lo lee en voz alta; acá solo se marca y se muestra el texto.
+    function mostrar(it, texto) {
+        area.foco = it
+        area.actual = it
+        dicho = texto
+        area.marcar()
     }
 
     function activarItem(it) {

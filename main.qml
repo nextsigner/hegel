@@ -25,8 +25,8 @@ Window {
     readonly property bool hayRunik: typeof accesibilidad !== "undefined"
     readonly property bool hayTalkback: hayRunik && accesibilidad.talkback === true
     readonly property bool hayVoz: hayRunik && typeof accesibilidad.decir === "function"
-    // Con TalkBack prendido no hace falta el modo exploración: TalkBack ya explora
-    readonly property bool explorar: apps.modoExploracion && !hayTalkback
+    // El modo exploración está siempre activo (con TalkBack funciona a través de Sombra.qml)
+    readonly property bool explorar: true
     readonly property bool reproduciendo: mediaPlayer.playbackState === MediaPlayer.PlayingState
     readonly property bool capaAbierta: xTools.visible || xLog.visible
     property bool iniciado: false       // se pone en true cuando termina el saludo inicial
@@ -40,7 +40,6 @@ Window {
         property int volumeValue: 100
         property color fontColor: 'white'
         property color backgroundColor: 'black'
-        property bool modoExploracion: true
     }
     Connections{
         target: qmlErrorLogger
@@ -116,9 +115,6 @@ Window {
             anchors.right: parent.right
 
             property real startX: 0
-            property bool mantenido: false
-            // Mantener el dedo apretado 1,5 segundos activa o desactiva el modo exploración
-            pressAndHoldInterval: 1500
 
             // Modo exploración
             property string voz: "Botón, " + (app.reproduciendo ? "Pausar" : "Reproducir") + ". " + app.estadoReproduccion() + ". Tocá dos veces para " + (app.reproduciendo ? "pausar" : "reproducir")
@@ -128,18 +124,9 @@ Window {
 
             onPressed: (mouse) => {
                            startX = mouse.x;
-                           mantenido = false;
                        }
-            onPressAndHold: {
-                mantenido = true
-                app.alternarExploracion()
-            }
 
             onReleased: (mouse) => {
-                            if (mantenido) {
-                                mantenido = false
-                                return
-                            }
                             var deltaX = mouse.x - startX;
                             var screenWidth = xApp.width;
                             var ratio = Math.abs(deltaX) / screenWidth;
@@ -393,16 +380,6 @@ Window {
                     }
                     property string voz: "Botón, Herramientas. Para recargar o eliminar el audio"
                     function activar() { xTools.visible=true }
-                    Accessible.ignored: true
-                }
-                Button{
-                    id: botonExplorar
-                    text: app.explorar ? "Exploración: sí" : "Exploración: no"
-                    anchors.right: parent.right
-                    visible: !app.hayTalkback
-                    onClicked: app.alternarExploracion()
-                    property string voz: "Botón, Modo exploración, " + (app.explorar ? "activado. Tocá dos veces para desactivarlo" : "desactivado. Tocá dos veces para activarlo")
-                    function activar() { app.alternarExploracion() }
                     Accessible.ignored: true
                 }
             }
@@ -845,121 +822,25 @@ Window {
         z: 60
 
         // --- Reproductor ---
-        Sombra {
-            de: touchArea
-            activa: !app.capaAbierta
-            Accessible.role: Accessible.Button
-            Accessible.name: app.reproduciendo ? "Pausar" : "Reproducir"
-            Accessible.description: app.estadoReproduccion() + ". Tocá dos veces para " + (app.reproduciendo ? "pausar" : "reproducir")
-            Accessible.onPressAction: app.alternarReproduccion()
-        }
-        Sombra {
-            de: lvAudios
-            activa: !app.capaAbierta
-            Accessible.role: Accessible.Slider
-            Accessible.name: "Lista de audios. " + app.textoAudio(lvAudios.currentIndex)
-            Accessible.description: "Deslizá hacia arriba con un dedo para el audio siguiente, o hacia abajo para el anterior. Tocá dos veces para escuchar la descripción"
-            Accessible.onIncreaseAction: app.cambiarAudio(1)
-            Accessible.onDecreaseAction: app.cambiarAudio(-1)
-            Accessible.onPressAction: app.anunciarAudio(lvAudios.currentIndex)
-        }
-        Sombra {
-            de: txtCentral
-            activa: !app.capaAbierta
-            Accessible.role: Accessible.Button
-            Accessible.name: "Tiempo. " + app.tiempoMinutos()   // por minutos, para que no cambie cada segundo
-            Accessible.description: "Tocá dos veces para saber dónde estás"
-            Accessible.onPressAction: app.hablar(app.dondeEstoy())
-        }
-        Sombra {
-            de: botonHerramientas
-            activa: !app.capaAbierta
-            Accessible.role: Accessible.Button
-            Accessible.name: "Herramientas"
-            Accessible.description: "Para recargar o eliminar el audio"
-            Accessible.onPressAction: xTools.visible=true
-        }
-        Sombra {
-            de: progressContainer
-            activa: !app.capaAbierta
-            Accessible.role: Accessible.Slider
-            Accessible.name: "Posición. " + app.tiempoMinutos()
-            Accessible.description: "Deslizá hacia arriba con un dedo para adelantar 30 segundos, o hacia abajo para retroceder 30 segundos"
-            Accessible.onIncreaseAction: app.saltar(30000)
-            Accessible.onDecreaseAction: app.saltar(-30000)
-        }
-        Sombra {
-            de: progressBar
-            activa: !app.capaAbierta && app.descargando
-            Accessible.role: Accessible.ProgressBar
-            Accessible.name: "Descarga del audio, " + Math.round(progressBar.value * 100) + " por ciento"
-        }
-        Sombra {
-            de: txtLocal
-            activa: !app.capaAbierta
-            Accessible.role: Accessible.StaticText
-            Accessible.name: "Archivo de audio local, ya descargado"
-        }
-        Sombra {
-            de: markersList
-            activa: !app.capaAbierta
-            Accessible.role: Accessible.Slider
-            Accessible.name: "Lista de marcadores. " + app.textoMarcador(markersList.currentIndex)
-            Accessible.description: "Deslizá hacia arriba con un dedo para ir al marcador siguiente, o hacia abajo para el anterior. Tocá dos veces para ir a este marcador"
-            Accessible.onIncreaseAction: app.cambiarMarcador(1)
-            Accessible.onDecreaseAction: app.cambiarMarcador(-1)
-            Accessible.onPressAction: app.irAlMarcador(markersList.currentIndex)
-        }
-        Sombra {
-            de: volumeTrack
-            activa: !app.capaAbierta
-            Accessible.role: Accessible.Slider
-            Accessible.name: "Volumen " + Math.round(audioOutput.volume * 100) + " por ciento"
-            Accessible.description: "Deslizá hacia arriba o hacia abajo con un dedo para cambiarlo"
-            Accessible.onIncreaseAction: app.cambiarVolumen(10)
-            Accessible.onDecreaseAction: app.cambiarVolumen(-10)
-        }
+        Sombra { de: touchArea; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Button }
+        Sombra { de: lvAudios; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Slider }
+        Sombra { de: txtCentral; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Button }
+        Sombra { de: botonHerramientas; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Button }
+        Sombra { de: progressContainer; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Slider }
+        Sombra { de: progressBar; activa: !app.capaAbierta && app.descargando; exploracion: exploracion; Accessible.role: Accessible.ProgressBar }
+        Sombra { de: txtLocal; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.StaticText }
+        Sombra { de: markersList; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Slider }
+        Sombra { de: volumeTrack; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Slider }
 
         // --- Herramientas (solo se ven con Herramientas abierta) ---
-        Sombra {
-            de: txtHerramientas
-            Accessible.role: Accessible.StaticText
-            Accessible.name: "Herramientas"
-        }
-        Sombra {
-            de: botonRecargar
-            Accessible.role: Accessible.Button
-            Accessible.name: "Recargar"
-            Accessible.description: "Borra el audio guardado y lo vuelve a descargar"
-            Accessible.onPressAction: botonRecargar.clicked()
-        }
-        Sombra {
-            de: botonEliminar
-            Accessible.role: Accessible.Button
-            Accessible.name: "Eliminar audio"
-            Accessible.description: "Borra del teléfono el audio guardado"
-            Accessible.onPressAction: botonEliminar.clicked()
-        }
-        Sombra {
-            de: botonListo
-            Accessible.role: Accessible.Button
-            Accessible.name: "Listo"
-            Accessible.description: "Cierra las herramientas y vuelve al reproductor"
-            Accessible.onPressAction: botonListo.clicked()
-        }
+        Sombra { de: txtHerramientas; exploracion: exploracion; Accessible.role: Accessible.StaticText }
+        Sombra { de: botonRecargar; exploracion: exploracion; Accessible.role: Accessible.Button }
+        Sombra { de: botonEliminar; exploracion: exploracion; Accessible.role: Accessible.Button }
+        Sombra { de: botonListo; exploracion: exploracion; Accessible.role: Accessible.Button }
 
         // --- Mensajes ---
-        Sombra {
-            de: log
-            Accessible.role: Accessible.StaticText
-            Accessible.name: log.text.replace(/<br>/g, ". ")
-        }
-        Sombra {
-            de: botonCerrarLog
-            Accessible.role: Accessible.Button
-            Accessible.name: "Cerrar mensajes"
-            Accessible.onPressAction: botonCerrarLog.clicked()
-        }
+        Sombra { de: log; exploracion: exploracion; Accessible.role: Accessible.StaticText }
+        Sombra { de: botonCerrarLog; exploracion: exploracion; Accessible.role: Accessible.Button }
     }
 
     // Saludo inicial: se dice una vez, cuando ya están cargados los audios
@@ -969,12 +850,9 @@ Window {
         interval: 1500
         onTriggered: {
             let g='Hegel, reproductor de audios. '
-            if(app.hayTalkback){
-                g+='Deslizá a la derecha o a la izquierda para pasar de un control a otro. En la lista de audios, los marcadores, la posición y el volumen, deslizá hacia arriba o hacia abajo para cambiarlos. '
-            }else if(app.explorar){
-                g+='Modo exploración activado. Pasá un dedo por la pantalla para escuchar qué hay. Tocá dos veces para activar. Deslizá rápido hacia arriba o hacia abajo para cambiar un valor, y hacia la derecha o la izquierda para adelantar o retroceder. '
-            }else{
-                g+='Tocá el centro de la pantalla para pausar o reproducir. Deslizá a la derecha para adelantar y a la izquierda para retroceder. Mantené el dedo apretado para activar el modo exploración. '
+            g+='Pasá un dedo por la pantalla para escuchar qué hay. Tocá dos veces para activar. Sobre la lista de audios, los marcadores, la posición y el volumen, deslizá hacia arriba o hacia abajo para cambiarlos. '
+            if(!app.hayTalkback){
+                g+='Deslizá rápido a la derecha o a la izquierda para adelantar o retroceder. '
             }
             g+=app.textoAudio(lvAudios.currentIndex)+'.'
             app.iniciado=true
@@ -993,7 +871,6 @@ Window {
     Shortcut { sequence: 'Ctrl+Right'; onActivated: app.cambiarMarcador(1) }
     Shortcut { sequence: 'Ctrl+Left'; onActivated: app.cambiarMarcador(-1) }
     Shortcut { sequence: 'I'; onActivated: app.hablar(app.dondeEstoy()) }
-    Shortcut { sequence: 'E'; onActivated: app.alternarExploracion() }
 
 
 //    Rectangle {
@@ -1228,16 +1105,6 @@ Window {
             mediaPlayer.position = Math.min(lm.get(i).posicion, mediaPlayer.duration)
         }
         anunciarMarcador(i)
-    }
-
-    function alternarExploracion() {
-        if (hayTalkback) { hablar('TalkBack está activado, así que no hace falta el modo exploración'); return }
-        apps.modoExploracion = !apps.modoExploracion
-        if (apps.modoExploracion) {
-            hablar('Modo exploración activado. Pasá un dedo por la pantalla para escuchar qué hay. Tocá dos veces para activar. Deslizá rápido hacia arriba o hacia abajo para cambiar un valor, y hacia la derecha o la izquierda para adelantar o retroceder.')
-        } else {
-            hablar('Modo exploración desactivado. Tocá el centro de la pantalla para pausar o reproducir, y deslizá a la derecha o a la izquierda para adelantar o retroceder. Mantené el dedo apretado para volver al modo exploración.')
-        }
     }
     function loadDataAudios(){
         lmAudios.clear()

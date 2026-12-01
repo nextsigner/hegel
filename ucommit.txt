@@ -1,1 +1,1 @@
-TalkBack encuentra los controles al pasar el dedo: capa de sombras sin girar
+Modo exploración siempre activo, también con TalkBack (a través de las sombras)
