@@ -15,12 +15,12 @@ Los títulos y descripciones se leen en minúsculas y sin barras ni saltos de l�
 
 ### Modo exploración (siempre activo, con o sin TalkBack)
 - **Pasar un dedo por la pantalla**: dice qué hay debajo ("Lista de audios. Audio 2 de 9…", "Volumen 70 por ciento"). Un marco naranja muestra el control y abajo aparece lo que se dijo.
-- **Doble toque**: activa el control (en el centro, pausa o reproduce; en el tiempo, dice dónde estás; en una lista, lee la descripción o va al marcador).
+- **Doble toque**: activa el control (en la barra de color, pausa o reproduce; en el tiempo, dice dónde estás; en una lista, lee la descripción o va al marcador).
 - **Deslizar hacia arriba / abajo** sobre un control (sin TalkBack, rápido): lo cambia.
   - Volumen: ±10 %.
   - Lista de audios: audio siguiente / anterior.
   - Lista de marcadores: marcador siguiente / anterior (según lo que se está escuchando).
-  - Barra de posición: adelanta / retrocede 30 segundos.
+  - Tiempo: adelanta / retrocede 30 segundos.
 - Sin TalkBack, **deslizar rápido a la derecha / izquierda** en cualquier lado adelanta / retrocede 30 segundos. Con TalkBack, deslizar a los costados pasa de un control a otro.
 
 ### Cómo funciona con TalkBack
@@ -31,7 +31,10 @@ Con TalkBack prendido, Qt no le pasa a QML el movimiento del dedo: lo usa solo p
 
 Las sombras están **sin girar** a propósito: Qt calcula mal el rectángulo de accesibilidad de los elementos girados (toma la esquina 0,0 ya girada y le suma el tamaño sin girar), y en Hegel las listas están giradas 180° y toda la app gira 90° con la pantalla horizontal. Los controles reales quedan ignorados por TalkBack.
 
-Orden al deslizar a los costados con TalkBack: Reproducir/Pausar, Lista de audios, Tiempo, Herramientas, Posición, Marcadores, Volumen.
+Orden al deslizar a los costados con TalkBack: Lista de audios, Herramientas, Tiempo, Reproducir/Pausar, Marcadores, Volumen.
+
+### Pausar y reproducir
+El botón es la **barra de color** que está abajo del tiempo (roja reproduciendo, verde pausada, amarilla preparada). A la izquierda tiene un ícono del estado: ▶ cuando se está reproduciendo y ❚❚ cuando está pausado. Tocarla pausa o reproduce; deslizar sobre ella a la derecha o a la izquierda adelanta o retrocede.
 
 ### Teclado
 Espacio: pausa/reproduce · Flechas izquierda/derecha: ±30 s · Flechas arriba/abajo: volumen · RePág/AvPág: audio anterior/siguiente · Ctrl+flechas: marcador anterior/siguiente · I: dónde estoy · Esc: salir.

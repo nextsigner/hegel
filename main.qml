@@ -107,44 +107,6 @@ Window {
         height: !app.appRotated?parent.height-app.fs*6:parent.width-app.fs*6
         rotation: !app.appRotated?0:90
         anchors.centerIn: parent
-        MouseArea {
-            id: touchArea
-            //anchors.fill: parent
-            width: xApp.width-volumeTrack.width
-            height: parent.height
-            anchors.right: parent.right
-
-            property real startX: 0
-
-            // Modo exploración
-            property string voz: "Botón, " + (app.reproduciendo ? "Pausar" : "Reproducir") + ". " + app.estadoReproduccion() + ". Tocá dos veces para " + (app.reproduciendo ? "pausar" : "reproducir")
-            function activar() { app.alternarReproduccion() }
-
-            Accessible.ignored: true
-
-            onPressed: (mouse) => {
-                           startX = mouse.x;
-                       }
-
-            onReleased: (mouse) => {
-                            var deltaX = mouse.x - startX;
-                            var screenWidth = xApp.width;
-                            var ratio = Math.abs(deltaX) / screenWidth;
-
-                            if (ratio < 0.05) {
-                                app.alternarReproduccion()
-                                return;
-                            }
-
-                            var minJump = 10 * 1000;
-                            var maxJump = 5 * 60 * 1000;
-
-                            var jumpTime = minJump + ratio * (maxJump - minJump);
-                            if (jumpTime > maxJump) jumpTime = maxJump;
-
-                            app.saltar(deltaX > 0 ? jumpTime : -jumpTime)
-                        }
-        }
         Rectangle{
             width: app.fs*6
             height: width
@@ -352,10 +314,6 @@ Window {
                         mediaPlayer.play()
                     }
                 }*/
-                // Modo exploración: el espacio libre del medio es el área de reproducción
-                property string voz: touchArea.voz
-                function activar() { app.alternarReproduccion() }
-
                 Text {
                     id: txtCentral
                     text: "" + getMsToString(mediaPlayer.position) + '\n'+getMsToString(mediaPlayer.duration)//+"\nP:"+app.playingFromCache
@@ -367,8 +325,10 @@ Window {
                     anchors.centerIn: parent
 
                     // Modo exploración
-                    property string voz: "Tiempo. " + app.tiempoMinutos() + ". Tocá dos veces para saber dónde estás"
+                    property string voz: "Control deslizante, Tiempo. " + app.tiempoMinutos() + ". Deslizá hacia arriba para adelantar 30 segundos o hacia abajo para retroceder. Tocá dos veces para saber dónde estás"
                     function activar() { app.hablar(app.dondeEstoy()) }
+                    function subir() { app.saltar(30000) }
+                    function bajar() { app.saltar(-30000) }
 
                     Accessible.ignored: true
                 }
@@ -406,13 +366,51 @@ Window {
                                          ? Math.floor((mediaPlayer.position / mediaPlayer.duration) * 100)
                                          : 0
 
-                // Modo exploración
-                property string voz: "Barra de posición. " + app.estadoReproduccion() + ". " + app.tiempoMinutos() + ". Deslizá rápido hacia arriba para adelantar 30 segundos o hacia abajo para retroceder"
-                function activar() { app.hablar(app.dondeEstoy()) }
-                function subir() { app.saltar(30000) }
-                function bajar() { app.saltar(-30000) }
-
                 Accessible.ignored: true
+
+                // Color del texto y del ícono según el fondo
+                property color colorFrente: (mediaPlayer.playbackState === MediaPlayer.PlayingState
+                                             || mediaPlayer.playbackState === MediaPlayer.PausedState) ? "white" : "black"
+
+                // Ícono del estado: ▶ reproduciendo, ❚❚ pausado
+                Item {
+                    id: iconoEstado
+                    width: parent.height*0.6
+                    height: width
+                    anchors.left: parent.left
+                    anchors.leftMargin: parent.height*0.3
+                    anchors.verticalCenter: parent.verticalCenter
+                    Accessible.ignored: true
+                    // Pausado (o detenido): dos barras
+                    Row {
+                        visible: !app.reproduciendo
+                        anchors.centerIn: parent
+                        spacing: iconoEstado.width*0.2
+                        Rectangle { width: iconoEstado.width*0.3; height: iconoEstado.height; color: progressContainer.colorFrente }
+                        Rectangle { width: iconoEstado.width*0.3; height: iconoEstado.height; color: progressContainer.colorFrente }
+                    }
+                    // Reproduciendo: triángulo
+                    Canvas {
+                        id: triangulo
+                        visible: app.reproduciendo
+                        anchors.fill: parent
+                        property color c: progressContainer.colorFrente
+                        onCChanged: requestPaint()
+                        onVisibleChanged: requestPaint()
+                        onWidthChanged: requestPaint()
+                        onPaint: {
+                            let ctx = getContext("2d")
+                            ctx.reset()
+                            ctx.fillStyle = String(c)
+                            ctx.beginPath()
+                            ctx.moveTo(width*0.1, 0)
+                            ctx.lineTo(width, height/2)
+                            ctx.lineTo(width*0.1, height)
+                            ctx.closePath()
+                            ctx.fill()
+                        }
+                    }
+                }
 
                 Text {
                     Accessible.ignored: true
@@ -441,6 +439,7 @@ Window {
                     }
                     font.pixelSize: parent.height*0.5
                     anchors.centerIn: parent
+                    anchors.horizontalCenterOffset: iconoEstado.width*0.75
                 }
 
                 Item {
@@ -469,6 +468,33 @@ Window {
                                 duration: 350
                             }
                         }
+                    }
+                }
+                // Tocar: pausa o reproduce. Deslizar a la derecha / izquierda: adelanta / retrocede.
+                MouseArea {
+                    id: touchArea
+                    anchors.fill: parent
+                    z: 10
+                    property real startX: 0
+
+                    // Modo exploración
+                    property string voz: "Botón, " + (app.reproduciendo ? "Pausar" : "Reproducir") + ". " + app.estadoReproduccion() + ". Tocá dos veces para " + (app.reproduciendo ? "pausar" : "reproducir")
+                    function activar() { app.alternarReproduccion() }
+
+                    Accessible.ignored: true
+
+                    onPressed: (mouse) => { startX = mouse.x }
+                    onReleased: (mouse) => {
+                        var deltaX = mouse.x - startX
+                        var ratio = Math.abs(deltaX) / width
+                        if (ratio < 0.05) {
+                            app.alternarReproduccion()
+                            return
+                        }
+                        var minJump = 10 * 1000
+                        var maxJump = 5 * 60 * 1000
+                        var jumpTime = Math.min(maxJump, minJump + ratio * (maxJump - minJump))
+                        app.saltar(deltaX > 0 ? jumpTime : -jumpTime)
                     }
                 }
             }
@@ -822,11 +848,10 @@ Window {
         z: 60
 
         // --- Reproductor ---
-        Sombra { de: touchArea; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Button }
         Sombra { de: lvAudios; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Slider }
-        Sombra { de: txtCentral; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Button }
         Sombra { de: botonHerramientas; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Button }
-        Sombra { de: progressContainer; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Slider }
+        Sombra { de: txtCentral; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Slider }
+        Sombra { de: touchArea; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Button }
         Sombra { de: progressBar; activa: !app.capaAbierta && app.descargando; exploracion: exploracion; Accessible.role: Accessible.ProgressBar }
         Sombra { de: txtLocal; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.StaticText }
         Sombra { de: markersList; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Slider }
@@ -850,7 +875,7 @@ Window {
         interval: 1500
         onTriggered: {
             let g='Hegel, reproductor de audios. '
-            g+='Pasá un dedo por la pantalla para escuchar qué hay. Tocá dos veces para activar. Sobre la lista de audios, los marcadores, la posición y el volumen, deslizá hacia arriba o hacia abajo para cambiarlos. '
+            g+='Pasá un dedo por la pantalla para escuchar qué hay. Tocá dos veces para activar. Para pausar o reproducir, usá la barra de color que está abajo del tiempo. Sobre la lista de audios, los marcadores, la posición y el volumen, deslizá hacia arriba o hacia abajo para cambiarlos. '
             if(!app.hayTalkback){
                 g+='Deslizá rápido a la derecha o a la izquierda para adelantar o retroceder. '
             }

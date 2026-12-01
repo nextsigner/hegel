@@ -1,1 +1,1 @@
-Modo exploración siempre activo, también con TalkBack (a través de las sombras)
+Pausar/reproducir en la barra de color, con ícono de estado
