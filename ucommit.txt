@@ -1,1 +1,1 @@
-Volumen con Slider vertical y arrastre continuo en la franja derecha
+Volumen dicho al quedar quieto 200 ms, botón Configurar y casilla Voz detallada

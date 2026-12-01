@@ -33,6 +33,8 @@ Item {
     property string dicho: ""
 
     function hablar(t) { if (principal) principal.hablar(t) }
+    // Voz detallada o resumida (casilla "Voz detallada" de la app)
+    function d(largo, corto) { return (principal && typeof principal.d === "function") ? principal.d(largo, corto) : largo }
     function conTalkback() { return principal !== null && principal.hayTalkback === true }
 
     function tieneVoz(it) { return typeof it.voz === "string" && it.voz !== "" }
@@ -62,7 +64,7 @@ Item {
     function describir(it) {
         if (!it) return ""
         if (tieneVoz(it)) return it.voz
-        return "Texto: " + it.text
+        return d("Texto: ", "") + it.text
     }
 
     // Con TalkBack: la sombra del control avisa que TalkBack lo enfocó.
@@ -75,9 +77,9 @@ Item {
     }
 
     function activarItem(it) {
-        if (!it) { hablar("Acá no hay nada"); return }
+        if (!it) { hablar(d("Acá no hay nada", "Nada")); return }
         if (typeof it.activar === "function") it.activar()
-        else hablar(describir(it) + ". No se puede activar")
+        else hablar(d(describir(it) + ". No se puede activar", describir(it)))
     }
 
     // ¿El punto (x, y) de ex está en la franja de zonaVertical (todo el alto de raiz)?
@@ -97,7 +99,7 @@ Item {
             let f = dy < 0 ? "subir" : "bajar"
             if (enZonaVertical(x0, y0)) zonaVertical[f]()
             else if (it && typeof it[f] === "function") it[f]()
-            else hablar("Para el volumen, deslizá hacia arriba o hacia abajo por el costado derecho. En las listas y en el tiempo, deslizá hacia los costados")
+            else hablar(d("Para el volumen, deslizá hacia arriba o hacia abajo por el costado derecho. En las listas y en el tiempo, deslizá hacia los costados", "Nada para cambiar"))
         } else {
             let f = dx > 0 ? "derecha" : "izquierda"
             if (it && typeof it[f] === "function") it[f]()
@@ -223,7 +225,7 @@ Item {
             let g = direccion > 0 ? "derecha" : "izquierda"
             if (it && typeof it[f] === "function") it[f]()
             else if (it && typeof it[g] === "function") it[g]()
-            else ex.hablar("Acá no hay nada para cambiar")
+            else ex.hablar(ex.d("Acá no hay nada para cambiar", "Nada para cambiar"))
         }
     }
 

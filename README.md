@@ -21,7 +21,12 @@ Los títulos y descripciones se leen en minúsculas y sin barras ni saltos de l�
   - **A la derecha / izquierda** sobre la lista de marcadores: marcador siguiente / anterior.
   - **A la derecha / izquierda** sobre el tiempo (o en cualquier otro lado): adelanta / retrocede 30 segundos.
   - **Hacia arriba / abajo por el costado derecho**: sube / baja el volumen 10 %.
-- **Volumen continuo:** el control de la derecha es un Slider vertical. Apoyando el dedo (con TalkBack, dos dedos) en cualquier parte de esa franja y arrastrando hacia arriba o hacia abajo, el volumen sigue al dedo: recorrer todo el alto de la franja va de 0 a 100. Mientras se arrastra se dice cada decena y al soltar dice el volumen final.
+- **Volumen continuo:** el control de la derecha es un slider vertical (hecho con QtQuick: el Slider de QtQuick.Controls le avisaba a TalkBack cada unidad y la voz relataba el volumen de a uno). Apoyando el dedo (con TalkBack, dos dedos) en cualquier parte de esa franja y arrastrando hacia arriba o hacia abajo, el volumen sigue al dedo: recorrer todo el alto de la franja va de 0 a 100. La voz dice el volumen una sola vez, cuando el dedo queda quieto 200 ms (o al soltar).
+
+### Voz detallada o resumida
+Al lado del botón **Configurar** (que abre Recargar / Eliminar audio / Listo) está la casilla **Voz detallada**, que queda guardada:
+- **Activada**: la voz explica cada control y cómo usarlo ("Lista de audios. Audio 2 de 9: … Deslizá hacia la derecha para el siguiente…"), y lee las descripciones de audios y marcadores.
+- **Desactivada**: todo resumido ("Audio 2: hegel (1.2 de 1.3) de 3", "Volumen 70", "Pausado", "Marcador 3: la abstracción").
 
 ### Cómo funciona con TalkBack
 Con TalkBack prendido, Android no le pasa el dedo a la app: Qt lo usa solo para su árbol de accesibilidad y QML no se entera de dónde está el dedo. Para eso hace falta **Runik con `accesibilidad.exploracionPropia`** (ver ACCESIBILIDAD.md de Runik): Hegel la activa al abrir, y Runik pone encima una capa transparente que le pasa el dedo de TalkBack al modo exploración:
@@ -34,7 +39,7 @@ Con un Runik viejo (sin esa capa) queda el respaldo de las **sombras** (`Sombra.
 
 Las sombras están **sin girar** a propósito: Qt calcula mal el rectángulo de accesibilidad de los elementos girados (toma la esquina 0,0 ya girada y le suma el tamaño sin girar), y en Hegel las listas están giradas 180° y toda la app gira 90° con la pantalla horizontal. Los controles reales quedan ignorados por TalkBack.
 
-Orden al deslizar a los costados con TalkBack: Lista de audios, Herramientas, Tiempo, Reproducir/Pausar, Marcadores, Volumen.
+Orden al deslizar a los costados con TalkBack: Lista de audios, Configurar, Voz detallada, Tiempo, Reproducir/Pausar, Marcadores, Volumen.
 
 ### Pausar y reproducir
 El botón es la **barra de color** que está abajo del tiempo (roja reproduciendo, verde pausada, amarilla preparada). A la izquierda tiene un ícono del estado: ▶ cuando se está reproduciendo y ❚❚ cuando está pausado. Tocarla pausa o reproduce; deslizar sobre ella a la derecha o a la izquierda adelanta o retrocede.

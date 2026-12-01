@@ -40,6 +40,7 @@ Window {
         property int volumeValue: 100
         property color fontColor: 'white'
         property color backgroundColor: 'black'
+        property bool vozDetallada: true   // casilla "Voz detallada" (al lado de Configurar)
     }
     Connections{
         target: qmlErrorLogger
@@ -63,7 +64,7 @@ Window {
             onDownloadProgress: function(bytesReceived, bytesTotal) {
                 if(!app.descargando){
                     app.ultimoCuartoDescarga=0
-                    app.hablar("Descargando el audio. Esperá un momento.")
+                    app.hablar(app.d("Descargando el audio. Esperá un momento.", "Descargando"))
                 }
                 app.descargando=true
                 let msg=""
@@ -75,7 +76,7 @@ Window {
                     let cuarto=Math.floor(percent/25)
                     if(cuarto>app.ultimoCuartoDescarga && cuarto<4){
                         app.ultimoCuartoDescarga=cuarto
-                        app.hablar("Descargado "+(cuarto*25)+" por ciento")
+                        app.hablar(app.d("Descargado "+(cuarto*25)+" por ciento", ""+(cuarto*25)))
                     }
                 } else {
                     msg="Descargando... Bytes recibidos: " + bytesReceived
@@ -90,10 +91,10 @@ Window {
                     unikObj.uFilePathDownloaded=filePath
                     mediaPlayer.source='file:/'+unikObj.uFilePathDownloaded
                     mediaPlayer.play()
-                    app.hablar("Descarga terminada. Reproduciendo.")
+                    app.hablar(app.d("Descarga terminada. Reproduciendo.", "Descargado"))
                 } else {
                     msg="Error al descargar el archivo ZIP."
-                    app.hablar("No se pudo descargar el audio. Revisá la conexión a internet y probá con Recargar, en Herramientas.")
+                    app.hablar(app.d("No se pudo descargar el audio. Revisá la conexión a internet y probá con Recargar, en Configurar.", "Error de descarga"))
                 }
             }
         }
@@ -142,77 +143,87 @@ Window {
             }
         }*/
 
-        // --- Control de volumen: Slider vertical (lateral derecho) ---
-        Slider {
+        // --- Control de volumen: slider vertical (lateral derecho) ---
+        // Hecho con QtQuick a propósito: el Slider de QtQuick.Controls le avisa a
+        // TalkBack cada cambio de valor y la voz relataba el volumen de a uno.
+        // El volumen se dice una sola vez, cuando el dedo queda quieto 200 ms.
+        Rectangle {
             id: volumeTrack
             width: app.fs*3
             height: parent.height-app.fs*2
             z: 10
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            orientation: Qt.Vertical
-            from: 0
-            to: 100
-            stepSize: 1
-            padding: 0
-            value: apps.volumeValue
+            color: "gray"
+            border.width: 2
+            border.color: "white"
 
-            onMoved: app.ponerVolumen(Math.round(value))
-            onPressedChanged: if (!pressed) app.hablar("Volumen " + apps.volumeValue + " por ciento")
+            readonly property real posicion: apps.volumeValue / 100.0
+            property bool arrastrando: false
+            property int volumenInicial: 0
+            property int volumenDicho: apps.volumeValue   // lo que se lee (no cambia mientras se arrastra)
 
             // Modo exploración
-            property string voz: "Control deslizante, Volumen " + apps.volumeValue + " por ciento. Arrastrá hacia arriba o hacia abajo por el costado derecho para cambiarlo"
-            function activar() { app.hablar("Volumen " + apps.volumeValue + " por ciento. Para cambiarlo, arrastrá hacia arriba o hacia abajo por el costado derecho") }
+            property string voz: app.d("Control deslizante, Volumen " + volumenDicho + " por ciento. Arrastrá hacia arriba o hacia abajo por el costado derecho para cambiarlo",
+                                       "Volumen " + volumenDicho)
+            function activar() { app.hablar(app.d("Volumen " + apps.volumeValue + " por ciento. Para cambiarlo, arrastrá hacia arriba o hacia abajo por el costado derecho", "Volumen " + apps.volumeValue)) }
             function subir() { app.cambiarVolumen(10) }
             function bajar() { app.cambiarVolumen(-10) }
-            // Arrastre continuo desde el modo exploración (Exploracion.qml):
+
+            // Arrastre continuo (desde el modo exploración o con el dedo directo):
             // recorrer todo el alto de la franja = de 0 a 100
-            property int volumenInicial: 0
-            property int ultimaDecena: -1
-            function empezarArrastre() { volumenInicial = apps.volumeValue; ultimaDecena = Math.floor(apps.volumeValue / 10) }
+            function empezarArrastre() { volumenInicial = apps.volumeValue; arrastrando = true }
             function arrastrar(fraccion) {
                 let v = Math.max(0, Math.min(100, Math.round(volumenInicial + fraccion * 100)))
                 if (v === apps.volumeValue) return
                 app.ponerVolumen(v)
-                let d = Math.floor(v / 10)
-                if (d !== ultimaDecena) { ultimaDecena = d; app.hablar("" + v) }
+                tVolumenQuieto.restart()      // se dice cuando el dedo queda quieto 200 ms
             }
-            function terminarArrastre() { app.hablar("Volumen " + apps.volumeValue + " por ciento") }
+            function terminarArrastre() {
+                arrastrando = false
+                if (tVolumenQuieto.running) { tVolumenQuieto.stop(); decirVolumen() }
+            }
+            function decirVolumen() {
+                if (volumenDicho === apps.volumeValue && !arrastrando) return
+                volumenDicho = apps.volumeValue
+                app.hablar(app.d("Volumen " + apps.volumeValue + " por ciento", "" + apps.volumeValue))
+            }
+            Timer { id: tVolumenQuieto; interval: 200; onTriggered: volumeTrack.decirVolumen() }
 
             Accessible.ignored: true
 
-            background: Rectangle {
-                x: volumeTrack.leftPadding
-                y: volumeTrack.topPadding
-                width: volumeTrack.availableWidth
-                height: volumeTrack.availableHeight
-                color: "gray"
+            // Parte llena (desde abajo)
+            Rectangle {
+                width: parent.width
+                height: volumeTrack.posicion * parent.height
+                anchors.bottom: parent.bottom
+                color: "#3b6fd8"
                 border.width: 2
                 border.color: "white"
-                // Parte llena (desde abajo)
-                Rectangle {
-                    width: parent.width
-                    height: volumeTrack.position * parent.height
-                    anchors.bottom: parent.bottom
-                    color: "#3b6fd8"
-                    border.width: 2
-                    border.color: "white"
-                }
             }
-            handle: Rectangle {
-                x: volumeTrack.leftPadding
-                y: volumeTrack.topPadding + volumeTrack.visualPosition * (volumeTrack.availableHeight - height)
-                width: volumeTrack.availableWidth
+            // Cuadrado con el número
+            Rectangle {
+                width: parent.width
                 height: width
-                color: volumeTrack.pressed ? "#ffff99" : "white"
+                y: (1.0 - volumeTrack.posicion) * (volumeTrack.height - height)
+                color: volumeTrack.arrastrando ? "#ffff99" : "white"
                 Text {
-                    text: Math.round(volumeTrack.value)
+                    text: apps.volumeValue
                     color: "black"
                     font.pixelSize: parent.width*0.5
                     font.bold: true
                     anchors.centerIn: parent
                     Accessible.ignored: true
                 }
+            }
+            // Dedo directo (cuando la capa del modo exploración no está encima)
+            MouseArea {
+                anchors.fill: parent
+                property real y0: 0
+                onPressed: (m) => { y0 = m.y; volumeTrack.empezarArrastre() }
+                onPositionChanged: (m) => volumeTrack.arrastrar((y0 - m.y) / volumeTrack.height)
+                onReleased: volumeTrack.terminarArrastre()
+                onCanceled: volumeTrack.terminarArrastre()
             }
         }
 
@@ -230,7 +241,8 @@ Window {
                 rotation: -180
 
                 // Modo exploración
-                property string voz: "Lista de audios. " + app.textoAudio(currentIndex) + ". Deslizá hacia la derecha para el siguiente o hacia la izquierda para el anterior. Tocá dos veces para escuchar la descripción"
+                property string voz: app.d("Lista de audios. " + app.textoAudio(currentIndex) + ". Deslizá hacia la derecha para el siguiente o hacia la izquierda para el anterior. Tocá dos veces para escuchar la descripción",
+                                           app.textoAudio(currentIndex))
                 function activar() { app.anunciarAudio(currentIndex) }
                 function derecha() { app.cambiarAudio(1) }
                 function izquierda() { app.cambiarAudio(-1) }
@@ -330,7 +342,8 @@ Window {
                     anchors.centerIn: parent
 
                     // Modo exploración
-                    property string voz: "Control deslizante, Tiempo. " + app.tiempoMinutos() + ". Deslizá hacia la derecha para adelantar 30 segundos o hacia la izquierda para retroceder. Tocá dos veces para saber dónde estás"
+                    property string voz: app.d("Control deslizante, Tiempo. " + app.tiempoMinutos() + ". Deslizá hacia la derecha para adelantar 30 segundos o hacia la izquierda para retroceder. Tocá dos veces para saber dónde estás",
+                                               app.tiempoMinutos())
                     function activar() { app.hablar(app.dondeEstoy()) }
                     function derecha() { app.saltar(30000) }
                     function izquierda() { app.saltar(-30000) }
@@ -339,12 +352,26 @@ Window {
                 }
                 Button{
                     id: botonHerramientas
-                    text: "Recargar"
+                    text: "Configurar"
                     onClicked: {
                         xTools.visible=true
                     }
-                    property string voz: "Botón, Herramientas. Para recargar o eliminar el audio"
+                    property string voz: app.d("Botón, Configurar. Para recargar o eliminar el audio", "Configurar")
                     function activar() { xTools.visible=true }
+                    Accessible.ignored: true
+                }
+                CheckBox{
+                    id: casillaDetallada
+                    text: "Voz detallada"
+                    checked: apps.vozDetallada
+                    anchors.left: botonHerramientas.right
+                    anchors.leftMargin: app.fs
+                    anchors.verticalCenter: botonHerramientas.verticalCenter
+                    palette.windowText: "white"
+                    onToggled: app.ponerVozDetallada(checked)
+                    property string voz: app.d("Casilla, Voz detallada, " + (apps.vozDetallada ? "activada" : "desactivada") + ". Tocá dos veces para " + (apps.vozDetallada ? "que la voz diga todo resumido" : "que la voz explique todo"),
+                                               "Voz detallada, " + (apps.vozDetallada ? "sí" : "no"))
+                    function activar() { app.ponerVozDetallada(!apps.vozDetallada) }
                     Accessible.ignored: true
                 }
             }
@@ -483,7 +510,8 @@ Window {
                     property real startX: 0
 
                     // Modo exploración
-                    property string voz: "Botón, " + (app.reproduciendo ? "Pausar" : "Reproducir") + ". " + app.estadoReproduccion() + ". Tocá dos veces para " + (app.reproduciendo ? "pausar" : "reproducir")
+                    property string voz: app.d("Botón, " + (app.reproduciendo ? "Pausar" : "Reproducir") + ". " + app.estadoReproduccion() + ". Tocá dos veces para " + (app.reproduciendo ? "pausar" : "reproducir"),
+                                               app.reproduciendo ? "Pausar" : "Reproducir")
                     function activar() { app.alternarReproduccion() }
 
                     Accessible.ignored: true
@@ -527,7 +555,7 @@ Window {
                 to: 1
                 value: 0
                 visible: app.descargando
-                property string voz: "Barra de descarga, " + Math.round(value * 100) + " por ciento"
+                property string voz: app.d("Barra de descarga, " + Math.round(value * 100) + " por ciento", "Descarga " + Math.round(value * 100))
                 Accessible.ignored: true
                 //visible: app.playingFromCache===1
                 /*Rectangle{
@@ -562,7 +590,8 @@ Window {
                 rotation: -180
 
                 // Modo exploración
-                property string voz: "Lista de marcadores. " + app.textoMarcador(currentIndex) + ". Deslizá hacia la derecha para el siguiente o hacia la izquierda para el anterior. Tocá dos veces para ir a este marcador"
+                property string voz: app.d("Lista de marcadores. " + app.textoMarcador(currentIndex) + ". Deslizá hacia la derecha para el siguiente o hacia la izquierda para el anterior. Tocá dos veces para ir a este marcador",
+                                           app.textoMarcador(currentIndex))
                 function activar() { app.irAlMarcador(currentIndex) }
                 function derecha() { app.cambiarMarcador(1) }
                 function izquierda() { app.cambiarMarcador(-1) }
@@ -668,7 +697,7 @@ Window {
                                 app.motivoCambio='Terminó el audio. '
                                 lvAudios.currentIndex++
                             }else{
-                                app.hablar('Terminó el último audio. Ya escuchaste todos.')
+                                app.hablar(app.d('Terminó el último audio. Ya escuchaste todos.', 'Fin'))
                             }
                         }
                     }
@@ -693,7 +722,7 @@ Window {
             visible: false
             onVisibleChanged: {
                 if(visible){
-                    app.hablar("Herramientas. Hay tres botones: Recargar el audio, Eliminar el audio, y Listo para volver al reproductor.")
+                    app.hablar(app.d("Configurar. Hay tres botones: Recargar el audio, Eliminar el audio, y Listo para volver al reproductor.", "Configurar"))
                 }
             }
             // Tapa la pantalla: los toques no pasan al reproductor de abajo
@@ -706,7 +735,7 @@ Window {
                 Text{
                     id: txtHerramientas
                     Accessible.ignored: true
-                    text: "Herramientas"
+                    text: "Configurar"
                     font.pixelSize: app.fs*1.5
                     color: apps.fontColor
                 }
@@ -716,10 +745,10 @@ Window {
                     text: "Recargar"
                     font.pixelSize: app.fs*1.5
                     anchors.horizontalCenter: parent.horizontalCenter
-                    property string voz: "Botón, Recargar. Borra el audio guardado y lo vuelve a descargar"
+                    property string voz: app.d("Botón, Recargar. Borra el audio guardado y lo vuelve a descargar", "Recargar")
                     function activar() { clicked() }
                     onClicked: {
-                        app.hablar("Recargando el audio")
+                        app.hablar(app.d("Recargando el audio", "Recargando"))
                         let fp=(""+mediaPlayer.source).replace('file:', '')
                         let fe=unikObj.fileExist(fp)
                         let del=false
@@ -747,7 +776,7 @@ Window {
                             //log.text+='Descargar : '+item.url+'\n'
                             //xLog.visible=true
                         }else{
-                            app.hablar("No hay un audio guardado para recargar")
+                            app.hablar(app.d("No hay un audio guardado para recargar", "Nada para recargar"))
                         }
                     }
                 }
@@ -757,7 +786,7 @@ Window {
                     text: "Eliminar Audio"
                     font.pixelSize: app.fs*1.5
                     anchors.horizontalCenter: parent.horizontalCenter
-                    property string voz: "Botón, Eliminar audio. Borra del teléfono el audio guardado"
+                    property string voz: app.d("Botón, Eliminar audio. Borra del teléfono el audio guardado", "Eliminar audio")
                     function activar() { clicked() }
                     onClicked: {
                         mediaPlayer.stop()
@@ -770,9 +799,9 @@ Window {
                         if(del){
                             log.text+='Archivo eliminado: '+fp+'\n'
                             xLog.visible=true
-                            app.hablar("Audio eliminado")
+                            app.hablar(app.d("Audio eliminado", "Eliminado"))
                         }else{
-                            app.hablar("No había un audio guardado para eliminar")
+                            app.hablar(app.d("No había un audio guardado para eliminar", "Nada para eliminar"))
                         }
                     }
                 }
@@ -781,11 +810,11 @@ Window {
                     Accessible.ignored: true
                     text: "Listo"
                     anchors.horizontalCenter: parent.horizontalCenter
-                    property string voz: "Botón, Listo. Cierra las herramientas y vuelve al reproductor"
+                    property string voz: app.d("Botón, Listo. Cierra las herramientas y vuelve al reproductor", "Listo")
                     function activar() { clicked() }
                     onClicked: {
                         xTools.visible=false
-                        app.hablar("Volviste al reproductor")
+                        app.hablar(app.d("Volviste al reproductor", "Reproductor"))
                     }
                 }
             }
@@ -826,7 +855,7 @@ Window {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 onClicked: xLog.visible=false
-                property string voz: "Botón, Cerrar mensajes"
+                property string voz: app.d("Botón, Cerrar mensajes", "Cerrar")
                 function activar() { clicked() }
             }
         }
@@ -856,6 +885,7 @@ Window {
         // --- Reproductor ---
         Sombra { de: lvAudios; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Slider }
         Sombra { de: botonHerramientas; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Button }
+        Sombra { de: casillaDetallada; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.CheckBox; Accessible.checkable: true; Accessible.checked: apps.vozDetallada }
         Sombra { de: txtCentral; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Slider }
         Sombra { de: touchArea; activa: !app.capaAbierta; exploracion: exploracion; Accessible.role: Accessible.Button }
         Sombra { de: progressBar; activa: !app.capaAbierta && app.descargando; exploracion: exploracion; Accessible.role: Accessible.ProgressBar }
@@ -881,7 +911,7 @@ Window {
         interval: 1500
         onTriggered: {
             let g='Hegel, reproductor de audios. '
-            g+='Pasá un dedo por la pantalla para escuchar qué hay. Tocá dos veces para activar. Para pausar o reproducir, usá la barra de color que está abajo del tiempo. En las listas de audios y de marcadores, y en el tiempo, deslizá hacia los costados para cambiar. Para el volumen, deslizá hacia arriba o hacia abajo por el costado derecho. Con TalkBack, deslizá con dos dedos. '
+            if(apps.vozDetallada) g+='Pasá un dedo por la pantalla para escuchar qué hay. Tocá dos veces para activar. Para pausar o reproducir, usá la barra de color que está abajo del tiempo. En las listas de audios y de marcadores, y en el tiempo, deslizá hacia los costados para cambiar. Para el volumen, deslizá hacia arriba o hacia abajo por el costado derecho. Con TalkBack, deslizá con dos dedos. '
             g+=app.textoAudio(lvAudios.currentIndex)+'.'
             app.iniciado=true
             app.hablar(g)
@@ -987,6 +1017,10 @@ Window {
 
     // ---------- Voz y accesibilidad ----------
 
+    // Voz detallada o resumida, según la casilla "Voz detallada"
+    readonly property bool detallada: apps.vozDetallada
+    function d(largo, corto) { return apps.vozDetallada ? largo : corto }
+
     // Habla por el mejor medio disponible
     function hablar(t) {
         exploracion.dicho = t
@@ -1030,13 +1064,20 @@ Window {
     }
 
     function textoAudio(i) {
-        if (i < 0 || i >= lmAudios.count) return 'No hay audios cargados'
-        return 'Audio ' + (i + 1) + ' de ' + lmAudios.count + ': ' + limpiar(lmAudios.get(i).titulo)
+        if (i < 0 || i >= lmAudios.count) return d('No hay audios cargados', 'Sin audios')
+        let t = String(lmAudios.get(i).titulo || '')
+        if (!apps.vozDetallada) {
+            // Resumido: solo la última línea del título (sin el autor)
+            let l = t.split('\n')
+            return 'Audio ' + (i + 1) + ': ' + limpiar(l[l.length - 1])
+        }
+        return 'Audio ' + (i + 1) + ' de ' + lmAudios.count + ': ' + limpiar(t)
     }
 
     function textoMarcador(i) {
-        if (i < 0 || i >= lm.count) return 'Este audio no tiene marcadores'
+        if (i < 0 || i >= lm.count) return d('Este audio no tiene marcadores', 'Sin marcadores')
         let m = lm.get(i)
+        if (!apps.vozDetallada) return 'Marcador ' + (i + 1) + ': ' + limpiar(m.titulo)
         return 'Marcador ' + (i + 1) + ' de ' + lm.count + ': ' + limpiar(m.titulo) + '. Empieza en ' + tiempoHablado(m.posicion)
     }
 
@@ -1050,6 +1091,12 @@ Window {
     }
 
     function dondeEstoy() {
+        if (!apps.vozDetallada) {
+            let r = estadoReproduccion() + '. ' + textoAudio(lvAudios.currentIndex) + '. '
+            let mr = marcadorActual()
+            if (mr >= 0) r += limpiar(lm.get(mr).titulo) + '. '
+            return r + tiempoMinutos() + '. Volumen ' + apps.volumeValue
+        }
         let t = estadoReproduccion() + '. ' + textoAudio(lvAudios.currentIndex) + '. '
         let mi = marcadorActual()
         if (mi >= 0) t += 'Tema: ' + limpiar(lm.get(mi).titulo) + '. '
@@ -1060,11 +1107,17 @@ Window {
         return t
     }
 
+    function ponerVozDetallada(v) {
+        apps.vozDetallada = v
+        if (casillaDetallada.checked !== v) casillaDetallada.checked = v
+        hablar(v ? 'Voz detallada activada. La voz explica cada control y cómo usarlo.' : 'Voz resumida')
+    }
+
     function anunciarAudio(i) {
         if (i < 0 || i >= lmAudios.count) return
-        let t = motivoCambio + textoAudio(i)
-        let d = limpiar(lmAudios.get(i).descripcion)
-        if (d !== '') t += '. ' + d
+        let t = (apps.vozDetallada ? motivoCambio : '') + textoAudio(i)
+        let ds = limpiar(lmAudios.get(i).descripcion)
+        if (ds !== '' && apps.vozDetallada) t += '. ' + ds
         motivoCambio = ''
         hablar(t)
     }
@@ -1072,8 +1125,8 @@ Window {
     function anunciarMarcador(i) {
         if (i < 0 || i >= lm.count) return
         let t = textoMarcador(i)
-        let d = limpiar(lm.get(i).descripcion)
-        if (d !== '') t += '. ' + d
+        let ds = limpiar(lm.get(i).descripcion)
+        if (ds !== '' && apps.vozDetallada) t += '. ' + ds
         hablar(t)
     }
 
@@ -1081,7 +1134,7 @@ Window {
         if (mediaPlayer.playbackState === MediaPlayer.PlayingState) {
             mediaPlayer.pause()
             let t = 'Pausado'
-            if (mediaPlayer.duration > 0) t += '. Vas por ' + tiempoHablado(mediaPlayer.position) + ' de ' + tiempoHablado(mediaPlayer.duration)
+            if (mediaPlayer.duration > 0 && apps.vozDetallada) t += '. Vas por ' + tiempoHablado(mediaPlayer.position) + ' de ' + tiempoHablado(mediaPlayer.duration)
             hablar(t)
         } else {
             mediaPlayer.play()
@@ -1091,13 +1144,14 @@ Window {
 
     // Adelanta (ms positivo) o retrocede (ms negativo)
     function saltar(ms) {
-        if (mediaPlayer.duration <= 0) { hablar('El audio todavía no está listo'); return }
+        if (mediaPlayer.duration <= 0) { hablar(d('El audio todavía no está listo', 'No está listo')); return }
         let antes = mediaPlayer.position
         let nueva = Math.max(app.positionMin, Math.min(mediaPlayer.duration, antes + ms))
         mediaPlayer.position = nueva
-        let d = Math.abs(nueva - antes)
-        if (d < 1000) { hablar(ms > 0 ? 'Ya estás al final del audio' : 'Ya estás al principio del audio'); return }
-        hablar((ms > 0 ? 'Adelantaste ' : 'Retrocediste ') + tiempoHablado(d) + '. Vas por ' + tiempoHablado(nueva) + ' de ' + tiempoHablado(mediaPlayer.duration))
+        let dif = Math.abs(nueva - antes)
+        if (dif < 1000) { hablar(ms > 0 ? d('Ya estás al final del audio', 'Final') : d('Ya estás al principio del audio', 'Principio')); return }
+        hablar(d((ms > 0 ? 'Adelantaste ' : 'Retrocediste ') + tiempoHablado(dif) + '. Vas por ' + tiempoHablado(nueva) + ' de ' + tiempoHablado(mediaPlayer.duration),
+                 tiempoHablado(nueva)))
     }
 
     // Pone el volumen (0 a 100) en todos lados: ajuste guardado, audio y slider
@@ -1106,37 +1160,37 @@ Window {
         apps.volumeValue = v
         audioOutput.volume = v / 100.0
         audioOutputSys.volume = v / 100.0
-        if (Math.round(volumeTrack.value) !== v) volumeTrack.value = v
+        if (!volumeTrack.arrastrando) volumeTrack.volumenDicho = v
     }
 
     // d en puntos de porcentaje (10 = sube 10 %)
-    function cambiarVolumen(d) {
-        let v = Math.max(0, Math.min(100, apps.volumeValue + d))
-        if (v === apps.volumeValue) { hablar(v === 0 ? 'El volumen ya está al mínimo' : 'El volumen ya está al máximo'); return }
+    function cambiarVolumen(paso) {
+        let v = Math.max(0, Math.min(100, apps.volumeValue + paso))
+        if (v === apps.volumeValue) { hablar(v === 0 ? d('El volumen ya está al mínimo', 'Mínimo') : d('El volumen ya está al máximo', 'Máximo')); return }
         ponerVolumen(v)
-        hablar('Volumen ' + v + ' por ciento')
+        hablar(d('Volumen ' + v + ' por ciento', 'Volumen ' + v))
     }
 
-    function cambiarAudio(d) {
-        let i = lvAudios.currentIndex + d
-        if (i < 0) { hablar('Ya estás en el primer audio'); return }
-        if (i >= lmAudios.count) { hablar('Ya estás en el último audio'); return }
+    function cambiarAudio(paso) {
+        let i = lvAudios.currentIndex + paso
+        if (i < 0) { hablar(d('Ya estás en el primer audio', 'Primero')); return }
+        if (i >= lmAudios.count) { hablar(d('Ya estás en el último audio', 'Último')); return }
         lvAudios.currentIndex = i   // carga el audio y lo anuncia (onCurrentIndexChanged)
     }
 
     // Va al marcador anterior o siguiente según lo que se está escuchando ahora
-    function cambiarMarcador(d) {
-        if (lm.count === 0) { hablar('Este audio no tiene marcadores'); return }
+    function cambiarMarcador(paso) {
+        if (lm.count === 0) { hablar(d('Este audio no tiene marcadores', 'Sin marcadores')); return }
         let base = marcadorActual()
-        let i = base < 0 ? (d > 0 ? 0 : -1) : base + d
-        if (i < 0) { hablar('Ya estás en el primer marcador'); return }
-        if (i >= lm.count) { hablar('Ya estás en el último marcador'); return }
+        let i = base < 0 ? (paso > 0 ? 0 : -1) : base + paso
+        if (i < 0) { hablar(d('Ya estás en el primer marcador', 'Primero')); return }
+        if (i >= lm.count) { hablar(d('Ya estás en el último marcador', 'Último')); return }
         if (i === markersList.currentIndex) irAlMarcador(i)
         else markersList.currentIndex = i   // salta y lo anuncia (onCurrentIndexChanged)
     }
 
     function irAlMarcador(i) {
-        if (i < 0 || i >= lm.count) { hablar('Este audio no tiene marcadores'); return }
+        if (i < 0 || i >= lm.count) { hablar(d('Este audio no tiene marcadores', 'Sin marcadores')); return }
         if (mediaPlayer.duration > 0) {
             mediaPlayer.position = Math.min(lm.get(i).posicion, mediaPlayer.duration)
         }

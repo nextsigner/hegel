@@ -36,7 +36,7 @@ Item {
     readonly property string texto: {
         if (!de) return ""
         let v = (typeof de.voz === "string" && de.voz !== "") ? de.voz : (typeof de.text === "string" ? de.text : "")
-        return String(v).replace(/^(Botón|Control deslizante), /, "").replace(/<br>/g, ". ")
+        return String(v).replace(/^(Botón|Control deslizante|Casilla), /, "").replace(/<br>/g, ". ")
     }
 
     visible: activa && de !== null && de.visible
