@@ -6,8 +6,8 @@ import QtQuick
 // Es el mismo sistema que se probó en runik-ejemplo:
 //   - Apoyar y arrastrar un dedo (o pasar el mouse): se dice qué hay debajo.
 //   - Doble toque: activa lo que está debajo (o lo último que se dijo).
-//   - Deslizar RÁPIDO hacia arriba / abajo sobre un control: sube / baja su valor
-//     (volumen, audio, marcador, posición).
+//   - Arrastrar hacia arriba / abajo por la franja de zonaVertical (volumen):
+//     cambia el valor de forma continua (todo el alto = de 0 a 100).
 //   - Deslizar RÁPIDO a la derecha / izquierda: adelanta / retrocede 30 segundos.
 //
 // Para que el explorador encuentre un elemento, el elemento tiene que tener
@@ -115,6 +115,8 @@ Item {
         property real x0: 0
         property real y0: 0
         property double t0: 0
+        property bool enZona: false        // el dedo se apoyó en la franja de zonaVertical (volumen)
+        property bool arrastrandoZona: false
 
         function tocar(mx, my) {
             let it = ex.itemEn(mx, my)
@@ -131,10 +133,39 @@ Item {
             marco.visible = true
         }
 
-        onPressed: (m) => { x0 = m.x; y0 = m.y; t0 = Date.now(); actual = null; tocar(m.x, m.y) }
-        onPositionChanged: (m) => tocar(m.x, m.y)
+        onPressed: (m) => {
+            x0 = m.x; y0 = m.y; t0 = Date.now(); actual = null
+            arrastrandoZona = false
+            enZona = ex.enZonaVertical(m.x, m.y) && typeof ex.zonaVertical.arrastrar === "function"
+            tocar(m.x, m.y)
+        }
+        onPositionChanged: (m) => {
+            // Arrastre continuo en la franja del volumen: mueve el valor como un slider
+            if (pressed && enZona && ex.raiz) {
+                let p0 = ex.raiz.mapFromItem(ex, x0, y0)
+                let p1 = ex.raiz.mapFromItem(ex, m.x, m.y)
+                let dy = p1.y - p0.y
+                if (!arrastrandoZona && Math.abs(dy) > ex.fs * 0.5) {
+                    arrastrandoZona = true
+                    ex.zonaVertical.empezarArrastre()
+                }
+                if (arrastrandoZona) {
+                    let z = ex.zonaVertical.mapToItem(ex.raiz, 0, 0, ex.zonaVertical.width, ex.zonaVertical.height)
+                    ex.zonaVertical.arrastrar(-dy / Math.max(1, z.height))
+                    return
+                }
+            }
+            tocar(m.x, m.y)
+        }
         onExited: actual = null
         onReleased: (m) => {
+            if (arrastrandoZona) {
+                arrastrandoZona = false
+                enZona = false
+                ex.zonaVertical.terminarArrastre()
+                return
+            }
+            enZona = false
             if (!ex.raiz) return
             let dt = Date.now() - t0
             let p0 = ex.raiz.mapFromItem(ex, x0, y0)

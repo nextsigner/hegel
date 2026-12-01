@@ -142,72 +142,77 @@ Window {
             }
         }*/
 
-        // --- Control de volumen vertical (Lateral izquierdo) ---
-        Rectangle {
+        // --- Control de volumen: Slider vertical (lateral derecho) ---
+        Slider {
             id: volumeTrack
             width: app.fs*3
             height: parent.height-app.fs*2
-            border.width: 2
-            border.color: 'white'
-            color: "gray"
             z: 10
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
+            orientation: Qt.Vertical
+            from: 0
+            to: 100
+            stepSize: 1
+            padding: 0
+            value: apps.volumeValue
+
+            onMoved: app.ponerVolumen(Math.round(value))
+            onPressedChanged: if (!pressed) app.hablar("Volumen " + apps.volumeValue + " por ciento")
 
             // Modo exploración
-            property string voz: "Control deslizante, Volumen " + Math.round(audioOutput.volume * 100) + " por ciento. Deslizá hacia arriba o hacia abajo por el costado derecho para cambiarlo"
-            function activar() { app.hablar("Volumen " + Math.round(audioOutput.volume * 100) + " por ciento. Para cambiarlo, deslizá rápido hacia arriba o hacia abajo") }
+            property string voz: "Control deslizante, Volumen " + apps.volumeValue + " por ciento. Arrastrá hacia arriba o hacia abajo por el costado derecho para cambiarlo"
+            function activar() { app.hablar("Volumen " + apps.volumeValue + " por ciento. Para cambiarlo, arrastrá hacia arriba o hacia abajo por el costado derecho") }
             function subir() { app.cambiarVolumen(10) }
             function bajar() { app.cambiarVolumen(-10) }
+            // Arrastre continuo desde el modo exploración (Exploracion.qml):
+            // recorrer todo el alto de la franja = de 0 a 100
+            property int volumenInicial: 0
+            property int ultimaDecena: -1
+            function empezarArrastre() { volumenInicial = apps.volumeValue; ultimaDecena = Math.floor(apps.volumeValue / 10) }
+            function arrastrar(fraccion) {
+                let v = Math.max(0, Math.min(100, Math.round(volumenInicial + fraccion * 100)))
+                if (v === apps.volumeValue) return
+                app.ponerVolumen(v)
+                let d = Math.floor(v / 10)
+                if (d !== ultimaDecena) { ultimaDecena = d; app.hablar("" + v) }
+            }
+            function terminarArrastre() { app.hablar("Volumen " + apps.volumeValue + " por ciento") }
 
             Accessible.ignored: true
 
-            Rectangle {
-                id: volumeHandle
-                width: parent.width
+            background: Rectangle {
+                x: volumeTrack.leftPadding
+                y: volumeTrack.topPadding
+                width: volumeTrack.availableWidth
+                height: volumeTrack.availableHeight
+                color: "gray"
+                border.width: 2
+                border.color: "white"
+                // Parte llena (desde abajo)
+                Rectangle {
+                    width: parent.width
+                    height: volumeTrack.position * parent.height
+                    anchors.bottom: parent.bottom
+                    color: "#3b6fd8"
+                    border.width: 2
+                    border.color: "white"
+                }
+            }
+            handle: Rectangle {
+                x: volumeTrack.leftPadding
+                y: volumeTrack.topPadding + volumeTrack.visualPosition * (volumeTrack.availableHeight - height)
+                width: volumeTrack.availableWidth
                 height: width
-                color: "white"
-
-                y: (1.0 - audioOutput.volume) * (volumeTrack.height - height)
-
+                color: volumeTrack.pressed ? "#ffff99" : "white"
                 Text {
-                    text: Math.round(audioOutput.volume * 100)
+                    text: Math.round(volumeTrack.value)
                     color: "black"
                     font.pixelSize: parent.width*0.5
                     font.bold: true
                     anchors.centerIn: parent
                     Accessible.ignored: true
                 }
-            }
-
-            MouseArea {
-                id: volumeMouseArea
-                anchors.fill: parent
-
-                function updateVolume(mouseY) {
-                    var clampedY = Math.max(0, Math.min(mouseY, volumeTrack.height));
-                    var newVolume = 1.0 - (clampedY / volumeTrack.height);
-                    var finalVol = Math.max(0.0, Math.min(1.0, newVolume));
-
-                    audioOutput.volume = finalVol;
-                    apps.volumeValue = Math.round(finalVol * 100);
-                }
-
-                onPressed: (mouse) => updateVolume(mouse.y)
-                onPositionChanged: (mouse) => updateVolume(mouse.y)
-                onReleased: app.hablar("Volumen " + apps.volumeValue + " por ciento")
-                /*onDoubleClicked: {
-                    let fp=(""+mediaPlayer.source).replace('file:', '')
-                    let fe=unikObj.fileExist(fp)
-                    let del=false
-                    if(fe){
-                        del=unikObj.deleteFile(fp)
-                    }
-                    //txtCentral.text+='fp: '+fp+'<br>'
-                    //txtCentral.text+='del: '+del+'<br>'
-
-
-                }*/
             }
         }
 
@@ -788,7 +793,7 @@ Window {
         Rectangle{
             id: xLog
             color: 'black'
-            width: xApp.width-volumeHandle.width
+            width: xApp.width-volumeTrack.width
             height: xApp.height
             anchors.centerIn: parent
             visible: false
@@ -1095,12 +1100,20 @@ Window {
         hablar((ms > 0 ? 'Adelantaste ' : 'Retrocediste ') + tiempoHablado(d) + '. Vas por ' + tiempoHablado(nueva) + ' de ' + tiempoHablado(mediaPlayer.duration))
     }
 
+    // Pone el volumen (0 a 100) en todos lados: ajuste guardado, audio y slider
+    function ponerVolumen(v) {
+        v = Math.max(0, Math.min(100, Math.round(v)))
+        apps.volumeValue = v
+        audioOutput.volume = v / 100.0
+        audioOutputSys.volume = v / 100.0
+        if (Math.round(volumeTrack.value) !== v) volumeTrack.value = v
+    }
+
     // d en puntos de porcentaje (10 = sube 10 %)
     function cambiarVolumen(d) {
         let v = Math.max(0, Math.min(100, apps.volumeValue + d))
         if (v === apps.volumeValue) { hablar(v === 0 ? 'El volumen ya está al mínimo' : 'El volumen ya está al máximo'); return }
-        apps.volumeValue = v
-        audioOutput.volume = v / 100.0
+        ponerVolumen(v)
         hablar('Volumen ' + v + ' por ciento')
     }
 

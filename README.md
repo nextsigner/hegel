@@ -20,7 +20,8 @@ Los títulos y descripciones se leen en minúsculas y sin barras ni saltos de l�
   - **A la derecha / izquierda** sobre la lista de audios: audio siguiente / anterior.
   - **A la derecha / izquierda** sobre la lista de marcadores: marcador siguiente / anterior.
   - **A la derecha / izquierda** sobre el tiempo (o en cualquier otro lado): adelanta / retrocede 30 segundos.
-  - **Hacia arriba / abajo por el costado derecho** (en cualquier parte de esa franja, no hace falta tocar el cuadrado blanco): sube / baja el volumen 10 %.
+  - **Hacia arriba / abajo por el costado derecho**: sube / baja el volumen 10 %.
+- **Volumen continuo:** el control de la derecha es un Slider vertical. Apoyando el dedo (con TalkBack, dos dedos) en cualquier parte de esa franja y arrastrando hacia arriba o hacia abajo, el volumen sigue al dedo: recorrer todo el alto de la franja va de 0 a 100. Mientras se arrastra se dice cada decena y al soltar dice el volumen final.
 
 ### Cómo funciona con TalkBack
 Con TalkBack prendido, Android no le pasa el dedo a la app: Qt lo usa solo para su árbol de accesibilidad y QML no se entera de dónde está el dedo. Para eso hace falta **Runik con `accesibilidad.exploracionPropia`** (ver ACCESIBILIDAD.md de Runik): Hegel la activa al abrir, y Runik pone encima una capa transparente que le pasa el dedo de TalkBack al modo exploración:

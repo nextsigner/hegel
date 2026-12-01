@@ -1,1 +1,1 @@
-El área del tiempo ya no se mete en la franja gris del volumen
+Volumen con Slider vertical y arrastre continuo en la franja derecha
