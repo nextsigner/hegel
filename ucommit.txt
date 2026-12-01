@@ -1,1 +1,1 @@
-Volumen dicho al quedar quieto 200 ms, botón Configurar y casilla Voz detallada
+Barra de color solo pausa/reproduce; casilla con texto a la izquierda; voz sin explicaciones

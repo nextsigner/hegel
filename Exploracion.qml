@@ -95,6 +95,7 @@ Item {
     //   derecha / izquierda -> derecha() / izquierda() (listas, tiempo); si no hay, adelanta / retrocede 30 s
     function gesto(x0, y0, dx, dy) {
         let it = itemEn(x0, y0)
+        if (it && it.soloTocar === true && !enZonaVertical(x0, y0)) return   // ej.: barra de pausar/reproducir
         if (Math.abs(dy) > Math.abs(dx)) {
             let f = dy < 0 ? "subir" : "bajar"
             if (enZonaVertical(x0, y0)) zonaVertical[f]()

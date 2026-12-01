@@ -362,15 +362,18 @@ Window {
                 }
                 CheckBox{
                     id: casillaDetallada
-                    text: "Voz detallada"
+                    // Texto a la izquierda de la casilla
+                    LayoutMirroring.enabled: true
+                    LayoutMirroring.childrenInherit: true
+                    text: "Voz que explica los controles"
                     checked: apps.vozDetallada
                     anchors.left: botonHerramientas.right
                     anchors.leftMargin: app.fs
                     anchors.verticalCenter: botonHerramientas.verticalCenter
                     palette.windowText: "white"
                     onToggled: app.ponerVozDetallada(checked)
-                    property string voz: app.d("Casilla, Voz detallada, " + (apps.vozDetallada ? "activada" : "desactivada") + ". Tocá dos veces para " + (apps.vozDetallada ? "que la voz diga todo resumido" : "que la voz explique todo"),
-                                               "Voz detallada, " + (apps.vozDetallada ? "sí" : "no"))
+                    property string voz: app.d("Casilla, Voz que explica los controles, activada. Tocá dos veces para que la voz solo diga dónde estás",
+                                               "Explicaciones, desactivadas")
                     function activar() { app.ponerVozDetallada(!apps.vozDetallada) }
                     Accessible.ignored: true
                 }
@@ -502,33 +505,21 @@ Window {
                         }
                     }
                 }
-                // Tocar: pausa o reproduce. Deslizar a la derecha / izquierda: adelanta / retrocede.
+                // Solo para pausar y reproducir (deslizar sobre ella no hace nada)
                 MouseArea {
                     id: touchArea
                     anchors.fill: parent
                     z: 10
-                    property real startX: 0
+                    property bool soloTocar: true   // el modo exploración no hace saltos sobre ella
 
                     // Modo exploración
                     property string voz: app.d("Botón, " + (app.reproduciendo ? "Pausar" : "Reproducir") + ". " + app.estadoReproduccion() + ". Tocá dos veces para " + (app.reproduciendo ? "pausar" : "reproducir"),
-                                               app.reproduciendo ? "Pausar" : "Reproducir")
+                                               app.reproduciendo ? "Reproduciendo" : "Pausado")
                     function activar() { app.alternarReproduccion() }
 
                     Accessible.ignored: true
 
-                    onPressed: (mouse) => { startX = mouse.x }
-                    onReleased: (mouse) => {
-                        var deltaX = mouse.x - startX
-                        var ratio = Math.abs(deltaX) / width
-                        if (ratio < 0.05) {
-                            app.alternarReproduccion()
-                            return
-                        }
-                        var minJump = 10 * 1000
-                        var maxJump = 5 * 60 * 1000
-                        var jumpTime = Math.min(maxJump, minJump + ratio * (maxJump - minJump))
-                        app.saltar(deltaX > 0 ? jumpTime : -jumpTime)
-                    }
+                    onClicked: app.alternarReproduccion()
                 }
             }
             Rectangle{
@@ -1110,7 +1101,7 @@ Window {
     function ponerVozDetallada(v) {
         apps.vozDetallada = v
         if (casillaDetallada.checked !== v) casillaDetallada.checked = v
-        hablar(v ? 'Voz detallada activada. La voz explica cada control y cómo usarlo.' : 'Voz resumida')
+        hablar(v ? 'Explicaciones activadas. La voz explica cada control y cómo usarlo.' : 'Explicaciones desactivadas')
     }
 
     function anunciarAudio(i) {
