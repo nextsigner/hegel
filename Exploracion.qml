@@ -32,6 +32,7 @@ Item {
     property string dicho: ""
 
     function hablar(t) { if (principal) principal.hablar(t) }
+    function conTalkback() { return principal !== null && principal.hayTalkback === true }
 
     function tieneVoz(it) { return typeof it.voz === "string" && it.voz !== "" }
     function esTexto(it) { return typeof it.text === "string" && it.text !== "" && typeof it.wrapMode !== "undefined" }
@@ -129,8 +130,20 @@ Item {
             if (dt < 450 && Math.max(Math.abs(dx), Math.abs(dy)) > minimo) ex.gesto(x0, y0, dx, dy)
         }
         onDoubleClicked: (m) => {
+            if (ex.conTalkback()) return     // con TalkBack ya se activó en onClicked
             let it = ex.itemEn(m.x, m.y)
             ex.activarItem(it ? it : foco)   // en un lugar vacío: activa el último que se dijo
+        }
+        // Con TalkBack, el doble toque de TalkBack llega a la app como UN toque
+        // simple en el centro del control (cuando la acción de accesibilidad no
+        // lo activa). Ese toque tiene que activar, no solo describir.
+        // Se descarta si el dedo se movió o tardó (exploración con dos dedos).
+        onClicked: (m) => {
+            if (!ex.conTalkback()) return
+            let movido = Math.abs(m.x - x0) + Math.abs(m.y - y0)
+            if (Date.now() - t0 > 500 || movido > ex.fs) return
+            let it = ex.itemEn(m.x, m.y)
+            ex.activarItem(it ? it : foco)
         }
         onEnabledChanged: { foco = null; actual = null; marcar() }
     }

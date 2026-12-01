@@ -1,1 +1,1 @@
-Pausar/reproducir en la barra de color, con ícono de estado
+Con TalkBack, el doble toque activa (también Pausar/Reproducir)

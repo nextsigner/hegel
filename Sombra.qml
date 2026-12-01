@@ -43,6 +43,7 @@ Item {
     Accessible.name: texto
     Accessible.focusable: true
     Accessible.onPressAction: s.hacer("activar")
+    Accessible.onToggleAction: s.hacer("activar")
     Accessible.onIncreaseAction: s.hacer("subir")
     Accessible.onDecreaseAction: s.hacer("bajar")
 
