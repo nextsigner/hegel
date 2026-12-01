@@ -1,0 +1,162 @@
+import QtQuick
+
+// MODO EXPLORACIÓN de Hegel (hecho por la app, sin TalkBack).
+// Es el mismo sistema que se probó en runik-ejemplo:
+//   - Apoyar y arrastrar un dedo (o pasar el mouse): se dice qué hay debajo.
+//   - Doble toque: activa lo que está debajo (o lo último que se dijo).
+//   - Deslizar RÁPIDO hacia arriba / abajo sobre un control: sube / baja su valor
+//     (volumen, audio, marcador, posición).
+//   - Deslizar RÁPIDO a la derecha / izquierda: adelanta / retrocede 30 segundos.
+//
+// Para que el explorador encuentre un elemento, el elemento tiene que tener
+//   property string voz: "Tipo, nombre, estado"
+// y opcionalmente:
+//   function activar() { ... }   // doble toque
+//   function subir() { ... }     // deslizar rápido hacia arriba
+//   function bajar() { ... }     // deslizar rápido hacia abajo
+// Un Text sin "voz" se lee igual, como "Texto: ...".
+
+Item {
+    id: ex
+    anchors.fill: parent
+    z: 50
+    visible: activo
+
+    property bool activo: false
+    property Item raiz: null        // dónde se buscan los elementos (xApp)
+    property Item respaldo: null    // elemento que se usa si no se encuentra otro (área de reproducción)
+    property var principal: null    // objeto con la función hablar(t)
+    property real fs: 16
+    property string dicho: ""
+
+    function hablar(t) { if (principal) principal.hablar(t) }
+
+    function tieneVoz(it) { return typeof it.voz === "string" && it.voz !== "" }
+    function esTexto(it) { return typeof it.text === "string" && it.text !== "" && typeof it.wrapMode !== "undefined" }
+    function dentro(it, x, y) { let p = it.mapFromItem(ex, x, y); return p.x >= 0 && p.y >= 0 && p.x <= it.width && p.y <= it.height }
+
+    // Elemento que está debajo del punto (x, y) de ex
+    function itemEn(x, y) {
+        if (!raiz || !dentro(raiz, x, y)) return null
+        let it = raiz
+        let p = raiz.mapFromItem(ex, x, y)
+        let conVoz = null, texto = null
+        while (it) {
+            if (tieneVoz(it)) conVoz = it
+            else if (!conVoz && esTexto(it)) texto = it
+            let c = it.childAt(p.x, p.y)
+            if (!c) break
+            p = c.mapFromItem(it, p.x, p.y)
+            it = c
+        }
+        if (conVoz) return conVoz
+        if (texto) return texto
+        if (respaldo && respaldo.visible && dentro(respaldo, x, y)) return respaldo
+        return null
+    }
+
+    function describir(it) {
+        if (!it) return ""
+        if (tieneVoz(it)) return it.voz
+        return "Texto: " + it.text
+    }
+
+    function activarItem(it) {
+        if (!it) { hablar("Acá no hay nada"); return }
+        if (typeof it.activar === "function") it.activar()
+        else hablar(describir(it) + ". No se puede activar")
+    }
+
+    // Deslizamiento rápido. dx, dy en coordenadas de raiz (así funciona aunque la app esté girada)
+    function gesto(x0, y0, dx, dy) {
+        if (Math.abs(dy) > Math.abs(dx)) {
+            let it = itemEn(x0, y0)
+            let f = dy < 0 ? "subir" : "bajar"
+            if (it && typeof it[f] === "function") it[f]()
+            else hablar("Acá no hay nada para subir o bajar. Deslizá rápido sobre el volumen, la lista de audios, los marcadores o la barra de posición")
+        } else if (principal) {
+            principal.saltar(dx > 0 ? 30000 : -30000)
+        }
+    }
+
+    MouseArea {
+        id: area
+        anchors.fill: parent
+        enabled: ex.activo
+        hoverEnabled: true
+        property var actual: null   // elemento bajo el dedo / puntero
+        property var foco: null     // último elemento que se dijo
+        property real x0: 0
+        property real y0: 0
+        property double t0: 0
+
+        function tocar(mx, my) {
+            let it = ex.itemEn(mx, my)
+            if (it === actual) return
+            actual = it
+            if (it) { foco = it; ex.hablar(ex.describir(it)) }
+            marcar()
+        }
+        function marcar() {
+            if (!foco || !ex.activo || !foco.visible) { marco.visible = false; return }
+            let rc = foco.mapToItem(ex, 0, 0, foco.width, foco.height)
+            marco.x = rc.x - 4; marco.y = rc.y - 4
+            marco.width = rc.width + 8; marco.height = rc.height + 8
+            marco.visible = true
+        }
+
+        onPressed: (m) => { x0 = m.x; y0 = m.y; t0 = Date.now(); actual = null; tocar(m.x, m.y) }
+        onPositionChanged: (m) => tocar(m.x, m.y)
+        onExited: actual = null
+        onReleased: (m) => {
+            if (!ex.raiz) return
+            let dt = Date.now() - t0
+            let p0 = ex.raiz.mapFromItem(ex, x0, y0)
+            let p1 = ex.raiz.mapFromItem(ex, m.x, m.y)
+            let dx = p1.x - p0.x, dy = p1.y - p0.y
+            let minimo = Math.min(ex.raiz.width, ex.raiz.height) * 0.12
+            if (dt < 450 && Math.max(Math.abs(dx), Math.abs(dy)) > minimo) ex.gesto(x0, y0, dx, dy)
+        }
+        onDoubleClicked: (m) => {
+            let it = ex.itemEn(m.x, m.y)
+            ex.activarItem(it ? it : foco)   // en un lugar vacío: activa el último que se dijo
+        }
+        onEnabledChanged: { foco = null; actual = null; marcar() }
+    }
+
+    Timer { interval: 300; repeat: true; running: marco.visible; onTriggered: area.marcar() }
+
+    // Marco alrededor del último elemento que se dijo
+    Rectangle {
+        id: marco
+        visible: false
+        color: "transparent"
+        border.color: "#ff8800"
+        border.width: 4
+        radius: 6
+        Accessible.ignored: true
+    }
+
+    // Lo último que se dijo (para ver qué se habría dicho si no hay voz)
+    Rectangle {
+        visible: ex.dicho !== ""
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: ex.fs * 0.5
+        height: tDicho.implicitHeight + ex.fs
+        radius: ex.fs * 0.4
+        color: "#e0202020"
+        Accessible.ignored: true
+        Text {
+            id: tDicho
+            x: ex.fs * 0.5; y: ex.fs * 0.5
+            width: parent.width - ex.fs
+            wrapMode: Text.WordWrap
+            text: "🔊 " + ex.dicho
+            color: "white"
+            font.pixelSize: ex.fs * 0.9
+            Accessible.ignored: true
+        }
+    }
+}
