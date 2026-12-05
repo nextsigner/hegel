@@ -16,6 +16,7 @@ Los títulos y descripciones se leen en minúsculas y sin barras ni saltos de l�
 ### Modo exploración (siempre activo, con o sin TalkBack)
 - **Pasar un dedo por la pantalla**: dice qué hay debajo ("Lista de audios. Audio 2 de 9…", "Volumen 70 por ciento"). Un marco naranja muestra el control y abajo aparece lo que se dijo.
 - **Doble toque**: activa el control (en la barra de color, pausa o reproduce; en el tiempo, dice dónde estás; en una lista, lee la descripción o va al marcador).
+- **Listas (ListView)**: al pasar el dedo por una lista, la voz agrega cómo recorrerla según cómo se ve en pantalla: "Lista horizontal de 9 elementos. Para recorrerla, deslizá con dos dedos hacia la izquierda o hacia la derecha" (o "hacia arriba o hacia abajo" si se ve vertical, por ejemplo con la app girada). **Arrastrar con dos dedos** sobre la lista la recorre de a un elemento (o más, si el arrastre es largo), con o sin TalkBack.
 - **Deslizar rápido** (con TalkBack, con dos dedos):
   - **A la derecha / izquierda** sobre la lista de audios: audio siguiente / anterior.
   - **A la derecha / izquierda** sobre la lista de marcadores: marcador siguiente / anterior.
@@ -25,7 +26,7 @@ Los títulos y descripciones se leen en minúsculas y sin barras ni saltos de l�
 
 ### Voz detallada o resumida
 Al lado del botón **Configurar** (que abre Recargar / Eliminar audio / Listo) está la casilla **Voz que explica los controles** (texto a la izquierda), que queda guardada:
-- **Activada**: la voz explica para qué sirve cada control y cómo usarlo ("Lista de audios. Audio 2 de 9: … Deslizá hacia la derecha para el siguiente…"), y lee las descripciones de audios y marcadores.
+- **Activada**: la voz explica para qué sirve cada control y cómo usarlo ("Lista de audios. Audio 2 de 9: … Lista horizontal de 9 elementos. Para recorrerla, deslizá con dos dedos…"), y lee las descripciones de audios y marcadores.
 - **Desactivada**: solo dice dónde estás y el estado ("Audio 2: hegel (1.2 de 1.3) de 3", "Volumen 70", "Pausado", "Minuto 3 de 15", "Marcador 3: la abstracción"), sin explicaciones.
 
 ### Cómo funciona con TalkBack
