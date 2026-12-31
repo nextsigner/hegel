@@ -998,6 +998,10 @@ Window {
                 xLog.visible=false
                 return
             }
+            if(xTools.visible){
+                xTools.visible=false
+                return
+            }
             Qt.quit()
         }
     }
